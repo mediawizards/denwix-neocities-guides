@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 
 import requests
@@ -42,12 +43,32 @@ class GroqLLM:
         self.sleep = sleep
         self.default_max_tokens = default_max_tokens
         self.last_model: str | None = None
+        self._working_models: list[str] | None = None  # cache once self-repair finds a live model
+        self._all_404 = False
 
     def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int | None = None) -> str:
         max_tokens = max_tokens or self.default_max_tokens
         headers = {"Authorization": f"Bearer {_token()}", "Content-Type": "application/json"}
+        models = list(self._working_models or self.models)
+        try:
+            return self._run(models, headers, system, prompt, json_mode, max_tokens)
+        except LLMError as exc:
+            # Self-repair: Groq retires model ids over time. If every configured model is gone
+            # (404 model_not_found), discover the key's live chat models and retry automatically.
+            if not self._all_404:
+                raise
+            found = [m for m in self._discover(headers) if m not in models][:3]
+            if not found:
+                raise LLMError("All configured Groq models are gone and no chat replacement was found") from exc
+            log.warning("Self-repair: configured Groq models retired; switching to %s", found)
+            self._working_models = found
+            return self._run(found, headers, system, prompt, json_mode, max_tokens)
+
+    def _run(self, models: list[str], headers: dict, system: str, prompt: str,
+             json_mode: bool, max_tokens: int) -> str:
+        self._all_404 = True  # cleared the moment any model gives a non-404 answer
         last = ""
-        for model in self.models:
+        for model in models:
             body = {
                 "model": model,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -56,17 +77,19 @@ class GroqLLM:
             }
             if json_mode:
                 body["response_format"] = {"type": "json_object"}
-            if model.startswith("openai/gpt-oss"):
+            if "gpt-oss" in model:
                 body["reasoning_effort"] = "medium"
             for attempt in range(1, self.max_retries + 1):
                 try:
                     r = self.session.post(ENDPOINT, headers=headers, json=body, timeout=90)
                 except requests.RequestException as exc:
+                    self._all_404 = False
                     last = f"network {exc.__class__.__name__}"
                     self._backoff(attempt, last)
                     continue
                 log.info("Groq HTTP %s model=%s len=%s", r.status_code, model, len(r.text or ""))
                 if r.status_code == 200:
+                    self._all_404 = False
                     try:
                         text = r.json()["choices"][0]["message"]["content"]
                     except (ValueError, KeyError, IndexError) as exc:
@@ -75,17 +98,20 @@ class GroqLLM:
                         break  # next model
                     if text and text.strip():
                         self.last_model = model
+                        self._working_models = [model]  # stick to a known-good model for the rest of the run
                         log.info("Groq OK model=%s (attempt %d)", model, attempt)
                         return text
                     last = "empty completion"
                     self._backoff(attempt, last)
                     continue
                 if r.status_code in (401, 403):
+                    self._all_404 = False
                     raise LLMError(f"Groq rejected the key ({r.status_code}). Body: {r.text[:300]}")
                 if r.status_code == 404:
                     last = f"{model} 404: {r.text[:200]}"
                     log.warning(last)
-                    break  # next model
+                    break  # next model (keep _all_404 so self-repair can kick in)
+                self._all_404 = False
                 if r.status_code in RETRYABLE:
                     last = f"{model} {r.status_code}"
                     self._backoff(attempt, last, r.headers.get("retry-after"))
@@ -93,13 +119,28 @@ class GroqLLM:
                 last = f"{model} {r.status_code}: {r.text[:300]}"
                 log.warning(last)
                 break  # next model
+        raise LLMError(f"All Groq attempts failed. Last: {last}")
+
+    # model ids that are not general chat models
+    _NOT_CHAT = ("whisper", "orpheus", "tts", "guard", "embed", "rerank", "moderation", "safeguard")
+
+    def _discover(self, headers: dict) -> list[str]:
+        """Live chat models this key can use, best first. Lets the pipeline survive Groq model renames."""
         try:
-            lr = self.session.get("https://api.groq.com/openai/v1/models", headers=headers, timeout=30)
-            ids = [m.get("id") for m in lr.json().get("data", [])]
-            log.error("Groq available models for this key: %s", ids)
+            r = self.session.get("https://api.groq.com/openai/v1/models", headers=headers, timeout=30)
+            ids = [m.get("id", "") for m in r.json().get("data", []) if m.get("id")]
         except Exception as exc:  # noqa: BLE001
             log.error("Could not list Groq models: %s", exc)
-        raise LLMError(f"All Groq attempts failed. Last: {last}")
+            return []
+        chat = [i for i in ids if not any(bad in i.lower() for bad in self._NOT_CHAT)]
+
+        def size(i: str) -> int:
+            m = re.search(r"(\d+)\s*b\b", i.lower())
+            return int(m.group(1)) if m else 15  # unknown-size models rank mid
+
+        chat.sort(key=lambda i: (size(i), "instruct" in i.lower() or "versatile" in i.lower()), reverse=True)
+        log.info("Groq chat models available to this key: %s", chat[:8])
+        return chat
 
     def _backoff(self, attempt: int, why: str, retry_after: str | None = None):
         pause = min(60, int(float(retry_after))) if (retry_after and retry_after.replace(".", "", 1).isdigit()) \

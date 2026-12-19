@@ -128,6 +128,9 @@ def main(argv=None) -> int:
 
     history = site.load_history()
     tools = site.load_tools()
+    # heartbeat: a daily file change keeps the scheduled workflow from auto-disabling after inactivity
+    with open(os.path.join(site.ROOT, "data", "last_run.txt"), "w", encoding="utf-8") as _hb:
+        _hb.write(dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + " run started\n")
     llm = GroqLLM()
     all_uploads: list[tuple[str, str]] = []
     made = 0
