@@ -59,6 +59,15 @@ figure.shot{margin:22px 0;border:1px solid var(--line);border-radius:12px;overfl
 figure.shot img{display:block;width:100%;height:auto}
 figure.shot .fig-cap{font-size:13.5px;color:var(--soft);padding:9px 14px;border-top:1px solid var(--line);margin:0}
 
+/* footer social icons (denwix.com accounts) */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+footer.site .wrap{display:flex;flex-direction:column;gap:14px}
+.social{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.social .soc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);color:var(--soft);background:var(--card);transition:color .15s,border-color .15s,transform .15s}
+.social .soc:hover{color:var(--c);border-color:var(--c);transform:translateY(-1px)}
+.social .soc svg{display:block}
+.ft-note{margin:0}
+
 /* mobile */
 @media (max-width:620px){
   body{font-size:16px}

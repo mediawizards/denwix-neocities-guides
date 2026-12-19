@@ -18,6 +18,10 @@ on:
         description: "Skip the tool screenshot"
         type: boolean
         default: false
+      full_deploy:
+        description: "Re-upload every site file (one-off refresh)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -59,10 +63,12 @@ jobs:
           COUNT: ${{ inputs.count || '1' }}
           DRY: ${{ inputs.dry_run && 'true' || 'false' }}
           NOSHOT: ${{ inputs.no_shot && 'true' || 'false' }}
+          FULL: ${{ inputs.full_deploy && 'true' || 'false' }}
         run: |
           args="--count ${COUNT:-1}"
           if [ "$DRY" = "true" ]; then args="$args --dry-run"; fi
           if [ "$NOSHOT" = "true" ]; then args="$args --no-shot"; fi
+          if [ "$FULL" = "true" ]; then args="$args --full-deploy"; fi
           python -m src.main $args
 
       - name: Commit generated content

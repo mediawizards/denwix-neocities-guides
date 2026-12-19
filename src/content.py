@@ -18,6 +18,9 @@ Rules you never break:
 - Write for a real reader: concrete steps, realistic examples, plain everyday words.
 - Readability matters: short sentences (mostly under 18 words, none over 25), common words.
 - Use ONLY the one ALLOWED LINK, as a natural inline markdown link, once or twice at most.
+- SEO: pick one focus keyphrase (2-4 words a person would search) and use it naturally in the title, the
+  meta description, the slug, the first paragraph and at least one '## ' subheading, and a few times in
+  the body — never stuffed.
 Return one valid JSON object and nothing else."""
 
 ANGLES = [
@@ -40,6 +43,7 @@ def slugify(text: str) -> str:
 
 def build_prompt(tool: dict, angle: str, avoid_titles: list[str], feedback: str = "") -> str:
     avoid = "\n".join(f"- {t}" for t in avoid_titles[-40:]) or "- (none yet)"
+    kp = tool['name'].lower()
     return f"""Write one original tutorial about the free Denwix tool below, from this ANGLE: {angle}
 
 TOOL FACTS (the only source of truth):
@@ -51,6 +55,10 @@ ALLOWED LINK (the only URL you may use, as a natural inline markdown link, once 
 
 TITLES ALREADY PUBLISHED (yours must cover a clearly different angle, not a reworded copy):
 {avoid}
+
+FOCUS KEYPHRASE: choose a 2-4 word phrase a real person would type into Google for this topic
+(often "{kp}" or very close). Use it naturally in the title, meta description, slug, first paragraph,
+at least one "## " subheading, and a few times in the body. Do not stuff it.
 
 LENGTH: 550-850 words in the markdown body.
 
@@ -65,9 +73,10 @@ STRUCTURE of the markdown body (no H1, the title is separate):
 {('FIX THESE PROBLEMS FROM YOUR LAST DRAFT: ' + feedback) if feedback else ''}
 
 Return a JSON object with exactly these keys:
-{{"title": "clear title, max 70 characters, no site name",
-  "slug": "short-kebab-case-slug",
-  "description": "meta description, 120-156 characters",
+{{"title": "clear title 40-60 characters that contains the focus keyphrase, no site name",
+  "keyphrase": "the focus keyphrase, 2-4 words, lowercase",
+  "slug": "short-kebab-case-slug that contains the keyphrase",
+  "description": "meta description 120-156 characters that contains the focus keyphrase",
   "kicker": "one or two word category label",
   "meta_line": "A short guide \u00b7 two lowercase topic words",
   "lede": "one plain sentence that sets up the guide, max 160 characters",
@@ -99,8 +108,10 @@ def normalize(data: dict, tool: dict) -> dict:
     body = re.sub(r"!\[[^\]]*\]\(\s*data:[^)]*\)\n?", "", body)  # drop inline data: images
     title = re.sub(r"\s+", " ", str(data.get("title", ""))).strip().strip('"')
     slug = slugify(str(data.get("slug") or title or tool["slug"]))
+    kp = str(data.get("keyphrase") or "").strip().lower()[:60] or tool["name"].lower()
     return {
         "title": title,
+        "keyphrase": kp,
         "slug": slug,
         "description": str(data.get("description", "")).strip()[:170],
         "kicker": str(data.get("kicker", tool.get("category", "Guide"))).strip()[:24],

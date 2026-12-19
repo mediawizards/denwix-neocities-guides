@@ -14,7 +14,7 @@ import os
 import random
 import sys
 
-from . import content, deploy, readability_check, site, template
+from . import content, deploy, readability_check, seo, site, template
 from .gh_models import GroqLLM, LLMError
 from .screenshot import capture
 
@@ -56,19 +56,21 @@ def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
         # readability gate: same five formulas as denwix.com/readability-score-checker
         rscore = readability_check.score(art["markdown"])
         rprobs = readability_check.problems(rscore)
-        problems += rprobs
+        # on-page SEO gate: Yoast-style focus-keyphrase rules
+        sprobs = seo.problems(art)
+        problems += rprobs + sprobs
         if not problems:
-            log.info("Draft %d passed (readability %s)", attempt,
+            log.info("Draft %d passed (readability %s, SEO green)", attempt,
                      f"{rscore['ease']:.0f}" if rscore else "skipped")
             return art
         # keep the cleanest attempt so we never publish the worst draft
         if len(problems) < best_score:
             best, best_score = art, len(problems)
-        rfb = readability_check.feedback(rscore)
-        other = [p for p in problems if not p.startswith("readability:")]
-        feedback = "; ".join(other)
-        if rfb:
-            feedback = (feedback + "\n" + rfb) if feedback else rfb
+        parts = [p for p in problems if not p.startswith(("readability:", "seo:"))]
+        feedback = "; ".join(parts)
+        for extra in (readability_check.feedback(rscore), seo.feedback(art)):
+            if extra:
+                feedback = (feedback + "\n" + extra) if feedback else extra
         log.warning("Draft %d needs work: %s", attempt, "; ".join(problems))
     return best  # publish the cleanest effort rather than nothing
 
@@ -77,6 +79,8 @@ def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
     taken = site.existing_slugs(history)
     art["slug"] = unique_slug(art["slug"], taken)
     meta = {k: art[k] for k in ("slug", "title", "description", "kicker", "meta_line", "lede")}
+    meta["keyphrase"] = art.get("keyphrase", "")
+    meta["date"] = dt.date.today().isoformat()
 
     uploads = []
     if do_shot:
@@ -88,6 +92,7 @@ def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
             meta["figure_html"] = content.figure_html(f"/{img_rel}",
                                                        f"The {art['tool_slug'].replace('-', ' ')} tool on Denwix",
                                                        "The Denwix tool this guide refers to.")
+            meta["og_image"] = f"{template.SITE}/{img_rel}"
             uploads.append((img_rel, img_abs))
 
     body_html = content.markdown_to_html(art["markdown"])
@@ -117,6 +122,8 @@ def main(argv=None) -> int:
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-shot", action="store_true")
+    ap.add_argument("--full-deploy", action="store_true",
+                    help="re-upload every site file (one-off refresh of hand-edited pages)")
     args = ap.parse_args(argv)
 
     history = site.load_history()
@@ -154,11 +161,17 @@ def main(argv=None) -> int:
     all_uploads += [("index.html", os.path.join(site.ROOT, "index.html")),
                     ("sitemap.xml", os.path.join(site.ROOT, "sitemap.xml"))]
 
+    if args.full_deploy:
+        extra = site.all_site_files()
+        have = {d for d, _ in all_uploads}
+        all_uploads += [(d, a) for d, a in extra if d not in have]
+        log.info("Full deploy: %d site files queued", len(all_uploads))
+
     if args.dry_run:
         log.info("Dry run: built %d guide(s), skipping Neocities deploy", made)
     else:
         deploy.upload(all_uploads)
-        log.info("Deployed %d guide(s) to Neocities", made)
+        log.info("Deployed %d file(s) to Neocities", len(all_uploads))
 
     site.save_json(site.HISTORY, history)
     log.info("Done. %d guide(s) this run.", made)

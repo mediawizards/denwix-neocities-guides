@@ -84,3 +84,21 @@ def rebuild_sitemap(history: dict) -> None:
     slugs = [g["slug"] for g in history.get("guides", [])]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(template.render_sitemap(slugs))
+
+
+def all_site_files() -> list[tuple[str, str]]:
+    """Every deployable file on the site: pages, styles, feeds and guide images.
+    Used for a one-off full refresh (--full-deploy) so hand-edited pages go live too."""
+    out: list[tuple[str, str]] = []
+    for name in sorted(os.listdir(ROOT)):
+        if name.endswith((".html", ".css", ".xml", ".txt")):
+            out.append((name, os.path.join(ROOT, name)))
+    if os.path.isdir(GUIDES_DIR):
+        for name in sorted(os.listdir(GUIDES_DIR)):
+            if name.endswith(".html"):
+                out.append((f"guides/{name}", os.path.join(GUIDES_DIR, name)))
+        img = os.path.join(GUIDES_DIR, "img")
+        if os.path.isdir(img):
+            for name in sorted(os.listdir(img)):
+                out.append((f"guides/img/{name}", os.path.join(img, name)))
+    return out
