@@ -18,11 +18,11 @@ import requests
 log = logging.getLogger("gh_models")
 
 # (url, keep_openai_prefix, accept_header). Tried in order; first that returns choices wins.
+# The inference endpoint is OpenAI-compatible: send plain application/json and NO
+# X-GitHub-Api-Version / vnd.github+json, or the request is routed to the REST gateway
+# (which answers a bare "OK") instead of the model.
 ENDPOINTS = [
-    ("https://models.github.ai/inference/chat/completions", True, "application/vnd.github+json"),
-    ("https://models.github.ai/inference/v1/chat/completions", True, "application/vnd.github+json"),
-    ("https://models.github.ai/v1/chat/completions", True, "application/vnd.github+json"),
-    ("https://models.inference.ai.azure.com/chat/completions", False, "application/json"),
+    ("https://models.github.ai/inference/chat/completions", True, "application/json"),
 ]
 DEFAULT_MODELS = ["openai/gpt-4o-mini", "openai/gpt-4.1-mini", "meta/Llama-3.3-70B-Instruct"]
 RETRYABLE = {408, 429, 500, 502, 503, 504}
