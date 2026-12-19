@@ -1,4 +1,4 @@
-"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare, surge, gitbook or gitlab.
+"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare, surge or gitbook.
 Both share data/tools.json and the Groq key; each has its own pages, history and look."""
 from __future__ import annotations
 
@@ -54,17 +54,6 @@ TARGETS = {
         "host": "GitBook",
         "section": "Explainers",
         "back": "Back to all explainers",
-    },
-    # GitLab Pages user site <username>.gitlab.io; the workflow finds the username with GITLAB_TOKEN and
-    # sets GITLAB_PAGES_URL, then pushes the built site to that GitLab project whose CI publishes public/
-    "gitlab": {
-        "root": os.path.join(REPO, "gitlab-site"),
-        "site": (os.environ.get("GITLAB_PAGES_URL") or "https://denwix.gitlab.io").rstrip("/"),
-        "brand": "Denwix Checklists",
-        "brand_a": "Denwix", "brand_b": "Checklists",
-        "host": "GitLab Pages",
-        "section": "Checklists",
-        "back": "&larr; Back to all checklists",
     },
 }
 

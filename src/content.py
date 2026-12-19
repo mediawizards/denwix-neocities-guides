@@ -70,15 +70,6 @@ ANGLES_EXPLAINERS = [
     "an explainer of the common terms around this task, each in one plain sentence, then a worked example",
 ]
 
-# GitLab Pages "Denwix Checklists": checklist format, unlike the other five sites.
-ANGLES_CHECKLISTS = [
-    "a checklist: 6 to 10 items to tick before you call this job done, each with one line on why it matters",
-    "a before-you-publish checklist for this task, grouped into 'prepare', 'do' and 'check' sections",
-    "a troubleshooting checklist: when the result looks wrong, the things to check in order, most likely first",
-    "a quick checklist for beginners with the five checks that catch most mistakes, then one worked example",
-    "a checklist comparing a quick job and a careful job, saying which items you can skip when you are in a hurry",
-]
-
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
           "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
 

@@ -49,9 +49,6 @@ def pick_tool(tools: list[dict], history: dict) -> dict:
     elif TARGET == "gitbook":  # GitBook explainers start three quarters of the way in
         k = len(tools) * 3 // 4
         order = tools[k:] + tools[:k]
-    elif TARGET == "gitlab":  # GitLab checklists start a quarter of the way in
-        k = len(tools) // 4
-        order = tools[k:] + tools[:k]
     else:
         order = tools
     for t in order:

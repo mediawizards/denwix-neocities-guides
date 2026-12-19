@@ -262,24 +262,7 @@ def render_home(guides: list[dict], topics: list[dict] | None = None, total: int
             if total > HOME_LATEST else "")
     topics_block = (f'\n\n  <h2 class="topics-h">Browse by topic</h2>\n{_topics_html(topics)}'
                     if topics else "")
-    if TARGET == "gitlab":
-        body = f"""  <span class="kicker">Checklists</span>
-  <h1>Checklists for everyday web jobs</h1>
-  <p class="lede">Tick each item and you know the job is done right, not just done.</p>
-
-  <p>Every checklist covers one task and says why each item matters. When a step needs a tool, it links to a free browser tool on <a href="https://denwix.com/free-tools/" rel="noopener">Denwix</a>, with no account and nothing to install.</p>
-
-  <div class="cards">
-{cards_html}
-  </div>{more}{topics_block}
-
-  <div class="tip">
-    <strong>Tip:</strong> keep the checklist open in one tab and your work in another, and tick as you go.
-  </div>"""
-        title = "Denwix Checklists \u2014 Checklists for Everyday Web Jobs"
-        description = ("Short checklists for images, SEO tags, passwords, data formats and page speed, "
-                       "with the reason behind every item and a free tool where you need one.")
-    elif TARGET == "surge":
+    if TARGET == "surge":
         body = f"""  <span class="kicker">Task recipes</span>
   <h1>Step-by-step recipes for everyday web jobs</h1>
   <p class="lede">Each recipe lists what you need, the steps in order, and what the result should look like.</p>
