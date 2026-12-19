@@ -2,7 +2,7 @@
 
 A small, hand-styled tutorial site hosted on Neocities at
 **https://denwix.neocities.org/**, plus a GitHub Actions job that writes one new
-tutorial a day with **GitHub Models** (free, runs on the built-in `GITHUB_TOKEN`),
+tutorial a day with **Groq** (free, OpenAI-compatible, fast),
 screenshots the relevant Denwix tool, and deploys everything to Neocities. No local
 machine is involved and no paid AI key is needed.
 
@@ -11,7 +11,7 @@ machine is involved and no paid AI key is needed.
 1. `.github/workflows/daily.yml` runs on a daily cron (06:30 UTC / 11:30 PKT).
 2. `src/main.py`:
    - picks the least-recently-used tool from `data/tools.json`;
-   - asks GitHub Models (`src/gh_models.py`) for an original tutorial, with quality and
+   - asks Groq (`src/gh_models.py`, Llama 3.3 70B) for an original tutorial, with quality, readability and
      originality gates in `src/content.py` (8-word phrase overlap < 8% vs existing guides,
      required sections, the tool link present, no banned marketing phrases);
    - captures a screenshot of the tool page with Playwright (`src/screenshot.py`), saved
@@ -27,7 +27,7 @@ machine is involved and no paid AI key is needed.
 
 - `NEOCITIES_API_KEY` — the site's Neocities API key (Settings → API key). Full write
   access; reset it any time from Neocities if it leaks.
-- `GITHUB_TOKEN` — automatic; the workflow grants it `models: read`.
+- `GROQ_API_KEY` — a free Groq key from https://console.groq.com/keys.
 
 ## Run it by hand
 

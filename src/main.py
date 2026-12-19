@@ -1,4 +1,4 @@
-"""Daily run: write a new tutorial with GitHub Models, screenshot the tool, build the page
+"""Daily run: write a new tutorial with Groq, screenshot the tool, build the page
 and deploy it to Neocities. Designed to run in GitHub Actions. Nothing runs on a local PC.
 
   python -m src.main                 # one guide, screenshot, deploy
@@ -14,14 +14,14 @@ import os
 import random
 import sys
 
-from . import content, deploy, site, template
-from .gh_models import GitHubModels, LLMError
+from . import content, deploy, readability_check, site, template
+from .gh_models import GroqLLM, LLMError
 from .screenshot import capture
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("main")
 
-MAX_TRIES = 3
+MAX_TRIES = 4
 MAX_OVERLAP = 0.08
 
 
@@ -34,12 +34,13 @@ def unique_slug(slug: str, taken: set) -> str:
     return f"{slug}-{i}"
 
 
-def generate_one(llm: GitHubModels, tool: dict, history: dict) -> dict | None:
+def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
     avoid = [g["title"] for g in history["guides"]]
     existing = site.guide_texts()
     angle = random.choice(content.ANGLES)
     feedback = ""
     best: dict | None = None
+    best_score = 1 << 30
     for attempt in range(1, MAX_TRIES + 1):
         try:
             raw = llm.complete(content.SYSTEM, content.build_prompt(tool, angle, avoid, feedback))
@@ -52,12 +53,24 @@ def generate_one(llm: GitHubModels, tool: dict, history: dict) -> dict | None:
         ratio = content.overlap_ratio(art["markdown"], existing)
         if ratio > MAX_OVERLAP:
             problems.append(f"too similar to an existing guide ({ratio:.0%}); use different wording and examples")
+        # readability gate: same five formulas as denwix.com/readability-score-checker
+        rscore = readability_check.score(art["markdown"])
+        rprobs = readability_check.problems(rscore)
+        problems += rprobs
         if not problems:
+            log.info("Draft %d passed (readability %s)", attempt,
+                     f"{rscore['ease']:.0f}" if rscore else "skipped")
             return art
-        best = best or art
-        feedback = "; ".join(problems)
-        log.warning("Draft %d needs work: %s", attempt, feedback)
-    return best  # publish the best effort rather than nothing
+        # keep the cleanest attempt so we never publish the worst draft
+        if len(problems) < best_score:
+            best, best_score = art, len(problems)
+        rfb = readability_check.feedback(rscore)
+        other = [p for p in problems if not p.startswith("readability:")]
+        feedback = "; ".join(other)
+        if rfb:
+            feedback = (feedback + "\n" + rfb) if feedback else rfb
+        log.warning("Draft %d needs work: %s", attempt, "; ".join(problems))
+    return best  # publish the cleanest effort rather than nothing
 
 
 def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
@@ -108,7 +121,7 @@ def main(argv=None) -> int:
 
     history = site.load_history()
     tools = site.load_tools()
-    llm = GitHubModels()
+    llm = GroqLLM()
     all_uploads: list[tuple[str, str]] = []
     made = 0
 
