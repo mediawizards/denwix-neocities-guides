@@ -71,6 +71,15 @@
       "tool_slug": "ai-image-generator",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "hash-generator-file-integrity",
+      "title": "How a hash generator simplifies file integrity checks",
+      "card_title": "Free hash generator tutorial",
+      "card_blurb": "Step-by-step guide to creating checksums for file integrity checks.",
+      "tool_slug": "hash-generator",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -81,6 +90,7 @@
     "html-minifier",
     "text-cleaner",
     "svg-compressor",
-    "ai-image-generator"
+    "ai-image-generator",
+    "hash-generator"
   ]
 }
