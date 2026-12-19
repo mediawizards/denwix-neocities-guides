@@ -17,10 +17,20 @@
       "tool_slug": "word-frequency-counter",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "safelinks-decoder-cleaner",
+      "title": "How a safelinks decoder cleans wrapped URLs for free",
+      "card_title": "Free safelinks decoder",
+      "card_blurb": "Remove Outlook, Facebook, YouTube and AMP link wrappers in seconds with a free online tool",
+      "tool_slug": "link-wrapper-remover",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "url-cleaner",
-    "word-frequency-counter"
+    "word-frequency-counter",
+    "link-wrapper-remover"
   ]
 }

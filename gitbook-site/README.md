@@ -4,6 +4,7 @@ Plain-language explainers for everyday web jobs: what a thing is, how it works, 
 
 ## Latest explainers
 
+* [How a safelinks decoder cleans wrapped URLs for free](guides/safelinks-decoder-cleaner.md) - Remove Outlook, Facebook, YouTube and AMP link wrappers in seconds with a free online tool
 * [Word Frequency Counter Terms Explained with Example](guides/word-frequency-counter-terms.md) - One‑sentence definitions and a practical example for using a word frequency counter.
 * [Understanding URL Cleaner Terms with a Simple Example](guides/url-cleaner-terms-example.md) - Quick definitions and a real‑world clean‑up demo for the free URL Cleaner.
 
