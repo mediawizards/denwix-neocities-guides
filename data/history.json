@@ -1,11 +1,76 @@
 {
   "guides": [
-    {"slug": "image-formats", "title": "Pick the right image format without overthinking it", "card_title": "Pick the right image format", "card_blurb": "PNG, JPG or WebP? A simple rule that keeps pages light without ugly images.", "tool_slug": "image-converter", "date": "2026-12-19", "origin": "seed"},
-    {"slug": "qr-codes", "title": "Make a QR code that always scans", "card_title": "Make a QR code that always scans", "card_blurb": "Why some codes fail in the real world, and how to keep yours readable.", "tool_slug": "qr-code-generator", "date": "2026-12-19", "origin": "seed"},
-    {"slug": "strong-passwords", "title": "Build passwords worth trusting", "card_title": "Build passwords worth trusting", "card_blurb": "What actually makes a password hard to crack \u2014 and what just annoys you.", "tool_slug": "password-generator", "date": "2026-12-19", "origin": "seed"},
-    {"slug": "meta-tags", "title": "Write meta tags people actually click", "card_title": "Write meta tags people click", "card_blurb": "Titles and descriptions that read well and still fit the search result.", "tool_slug": "meta-tag-generator", "date": "2026-12-19", "origin": "seed"},
-    {"slug": "faster-website", "title": "Trim a slow page down", "card_title": "Trim a slow page down", "card_blurb": "Two quick wins \u2014 minify your markup and drop CSS nobody uses.", "tool_slug": "html-minifier", "date": "2026-12-19", "origin": "seed"},
-    {"slug": "clean-text", "title": "Clean messy text in seconds", "card_title": "Clean messy text in seconds", "card_blurb": "Fix double spaces, odd cases and hidden characters before they bite you.", "tool_slug": "text-cleaner", "date": "2026-12-19", "origin": "seed"}
+    {
+      "slug": "image-formats",
+      "title": "Pick the right image format without overthinking it",
+      "card_title": "Pick the right image format",
+      "card_blurb": "PNG, JPG or WebP? A simple rule that keeps pages light without ugly images.",
+      "tool_slug": "image-converter",
+      "date": "2026-12-19",
+      "origin": "seed"
+    },
+    {
+      "slug": "qr-codes",
+      "title": "Make a QR code that always scans",
+      "card_title": "Make a QR code that always scans",
+      "card_blurb": "Why some codes fail in the real world, and how to keep yours readable.",
+      "tool_slug": "qr-code-generator",
+      "date": "2026-12-19",
+      "origin": "seed"
+    },
+    {
+      "slug": "strong-passwords",
+      "title": "Build passwords worth trusting",
+      "card_title": "Build passwords worth trusting",
+      "card_blurb": "What actually makes a password hard to crack — and what just annoys you.",
+      "tool_slug": "password-generator",
+      "date": "2026-12-19",
+      "origin": "seed"
+    },
+    {
+      "slug": "meta-tags",
+      "title": "Write meta tags people actually click",
+      "card_title": "Write meta tags people click",
+      "card_blurb": "Titles and descriptions that read well and still fit the search result.",
+      "tool_slug": "meta-tag-generator",
+      "date": "2026-12-19",
+      "origin": "seed"
+    },
+    {
+      "slug": "faster-website",
+      "title": "Trim a slow page down",
+      "card_title": "Trim a slow page down",
+      "card_blurb": "Two quick wins — minify your markup and drop CSS nobody uses.",
+      "tool_slug": "html-minifier",
+      "date": "2026-12-19",
+      "origin": "seed"
+    },
+    {
+      "slug": "clean-text",
+      "title": "Clean messy text in seconds",
+      "card_title": "Clean messy text in seconds",
+      "card_blurb": "Fix double spaces, odd cases and hidden characters before they bite you.",
+      "tool_slug": "text-cleaner",
+      "date": "2026-12-19",
+      "origin": "seed"
+    },
+    {
+      "slug": "svg-compressor-beginner-tutorial",
+      "title": "Step‑by‑step guide to compress SVG files for beginners",
+      "card_title": "Compress SVGs quickly",
+      "card_blurb": "A beginner friendly walk‑through of a free SVG compressor.",
+      "tool_slug": "svg-compressor",
+      "date": "2026-12-19",
+      "origin": "auto"
+    }
   ],
-  "used_tool_slugs": ["image-converter", "qr-code-generator", "password-generator", "meta-tag-generator", "html-minifier", "text-cleaner"]
+  "used_tool_slugs": [
+    "image-converter",
+    "qr-code-generator",
+    "password-generator",
+    "meta-tag-generator",
+    "html-minifier",
+    "text-cleaner",
+    "svg-compressor"
+  ]
 }
