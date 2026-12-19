@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://denwix.web.app/sitemap.xml

@@ -37,7 +37,7 @@ def unique_slug(slug: str, taken: set) -> str:
 def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
     avoid = [g["title"] for g in history["guides"]]
     existing = site.guide_texts()
-    angle = random.choice(content.ANGLES)
+    angle = random.choice(content.ANGLES_NOTES if site.TARGET == "firebase" else content.ANGLES)
     feedback = ""
     best: dict | None = None
     best_score = 1 << 30
@@ -171,7 +171,10 @@ def main(argv=None) -> int:
         log.info("Full deploy: %d site files queued", len(all_uploads))
 
     if args.dry_run:
-        log.info("Dry run: built %d guide(s), skipping Neocities deploy", made)
+        log.info("Dry run: built %d guide(s), skipping deploy", made)
+    elif site.TARGET == "firebase":
+        # Firebase deploys the whole firebase-site folder in the workflow step after this script
+        log.info("Built %d file(s); Firebase deploy runs in the next workflow step", len(all_uploads))
     else:
         deploy.upload(all_uploads)
         log.info("Deployed %d file(s) to Neocities", len(all_uploads))

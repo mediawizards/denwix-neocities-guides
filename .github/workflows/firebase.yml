@@ -1,0 +1,99 @@
+name: Daily Denwix Notes (Firebase)
+
+# Second site: https://denwix.web.app — problem-first "quick fix" notes, own history and look.
+# Shares data/tools.json and the GROQ_API_KEY secret with the Neocities workflow.
+# Needs secret FIREBASE_SERVICE_ACCOUNT = the JSON key of a service account on Firebase project "denwix".
+
+on:
+  schedule:
+    # 09:30 UTC = 14:30 Asia/Karachi, three hours after the Neocities run.
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many notes this run"
+        type: string
+        default: "1"
+      dry_run:
+        description: "Build but do not deploy to Firebase"
+        type: boolean
+        default: false
+      no_shot:
+        description: "Skip the tool screenshot"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-guides   # same group as daily.yml so the two commit-backs never race
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE_TARGET: firebase
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ "${{ inputs.no_shot }}" != "true" ]; then python -m playwright install --with-deps chromium; fi
+
+      - name: Generate
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          COUNT: ${{ inputs.count || '1' }}
+          NOSHOT: ${{ inputs.no_shot && 'true' || 'false' }}
+        run: |
+          args="--count ${COUNT:-1}"
+          if [ "$NOSHOT" = "true" ]; then args="$args --no-shot"; fi
+          python -m src.main $args
+
+      - name: Deploy to Firebase Hosting
+        if: ${{ !inputs.dry_run }}
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        working-directory: firebase-site
+        run: |
+          if [ -z "$SA_JSON" ]; then
+            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is not set" ; exit 1
+          fi
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@latest deploy --only hosting --project denwix --non-interactive \
+            --message "Daily notes run ${{ github.run_id }}"
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: Commit generated content
+        if: ${{ success() && !inputs.dry_run }}
+        run: |
+          git config user.name "denwix-guides-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add firebase-site
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "New Firebase note ${{ github.run_id }} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -X ours origin "${GITHUB_REF_NAME}" && \
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "Push failed" >&2; exit 1

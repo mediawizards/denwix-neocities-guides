@@ -6,11 +6,12 @@ import os
 import re
 
 from . import template
+from .targets import NAME as TARGET, REPO, TARGETS, T
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = T["root"]
 GUIDES_DIR = os.path.join(ROOT, "guides")
 HISTORY = os.path.join(ROOT, "data", "history.json")
-TOOLS = os.path.join(ROOT, "data", "tools.json")
+TOOLS = os.path.join(REPO, "data", "tools.json")  # shared by every target
 
 
 def load_json(path: str):
@@ -54,14 +55,16 @@ def existing_slugs(history: dict) -> set:
 
 
 def guide_texts() -> list[str]:
-    """Plain text of every published guide, for the originality check."""
+    """Plain text of every published guide on EVERY target site, for the originality check
+    (so the Firebase notes never repeat the Neocities guides and vice versa)."""
     texts = []
-    if not os.path.isdir(GUIDES_DIR):
-        return texts
-    for name in os.listdir(GUIDES_DIR):
-        if not name.endswith(".html"):
-            continue
-        with open(os.path.join(GUIDES_DIR, name), encoding="utf-8") as f:
+    files = []
+    for t in TARGETS.values():
+        gdir = os.path.join(t["root"], "guides")
+        if os.path.isdir(gdir):
+            files += [os.path.join(gdir, n) for n in os.listdir(gdir) if n.endswith(".html")]
+    for path in files:
+        with open(path, encoding="utf-8") as f:
             raw = f.read()
         m = re.search(r"<main>(.*?)</main>", raw, re.S)
         body = m.group(1) if m else raw

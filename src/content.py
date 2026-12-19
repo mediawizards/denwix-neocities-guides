@@ -8,6 +8,8 @@ import re
 
 import markdown as md_lib
 
+from .targets import NAME as TARGET
+
 log = logging.getLogger("content")
 
 SYSTEM = """You are an experienced web developer who writes short, honest, practical tutorials in plain English.
@@ -30,6 +32,15 @@ ANGLES = [
     "a quick checklist for getting good results",
     "explain the idea first, then show how the tool helps",
     "where this tool fits into a bigger everyday workflow",
+]
+
+# Firebase "Denwix Notes" uses a different, problem-first format so it never mirrors the Neocities guides.
+ANGLES_NOTES = [
+    "a problem-first quick fix note: start from one concrete thing that went wrong, then the fix",
+    "a before-and-after note: show a bad example, explain why it fails, then the improved version",
+    "a short FAQ note answering the questions people ask most about this job",
+    "a cheat sheet note: the key settings or rules in a table, then when to use each one",
+    "a five-minute check note: how to test your current result and what to change",
 ]
 
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",

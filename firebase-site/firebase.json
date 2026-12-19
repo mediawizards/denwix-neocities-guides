@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "denwix",
+    "public": ".",
+    "ignore": ["firebase.json", ".firebaserc", "data/**", "**/.*", "**/node_modules/**"],
+    "cleanUrls": false,
+    "trailingSlash": false,
+    "headers": [
+      {"source": "**/*.@(css|webp)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]},
+      {"source": "**/*.html", "headers": [{"key": "Cache-Control", "value": "public, max-age=600"}]}
+    ]
+  }
+}

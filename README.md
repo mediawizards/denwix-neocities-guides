@@ -38,3 +38,12 @@ Actions → **Daily Denwix Guides** → **Run workflow**. Options: `count`, `dry
 
 `index.html`, `about.html`, `style.css` and `guides/*.html` are the live site. The six
 `origin: seed` guides in `history.json` were written by hand; the rest are generated.
+
+## Second site: Denwix Notes on Firebase (https://denwix.web.app)
+
+`.github/workflows/firebase.yml` runs the same pipeline with `SITE_TARGET=firebase`
+(`src/targets.py`): pages live in `firebase-site/`, with their own `data/history.json`,
+an orange accent and a problem-first "quick fix" note format (`content.ANGLES_NOTES`).
+The originality check compares every new draft against BOTH sites. Deploy is
+`firebase-tools deploy --only hosting` using secret `FIREBASE_SERVICE_ACCOUNT`
+(JSON key of a service account on Firebase project `denwix`).

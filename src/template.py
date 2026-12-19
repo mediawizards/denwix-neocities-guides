@@ -6,8 +6,10 @@ from __future__ import annotations
 import html
 import json
 
-SITE = "https://denwix.neocities.org"
-BRAND = "Denwix Guides"
+from .targets import NAME as TARGET, T
+
+SITE = T["site"]
+BRAND = T["brand"]
 ORG = {"@type": "Organization", "name": "Denwix", "url": "https://denwix.com/"}
 
 # denwix.com footer social accounts, same order as the main site. (label, href, brand colour, svg path)
@@ -45,19 +47,19 @@ def _social_html() -> str:
 
 _HEADER = """<header class="site">
   <div class="wrap">
-    <a class="brand" href="/">Denwix<span>Guides</span></a>
+    <a class="brand" href="/">{BA}<span>{BB}</span></a>
     <nav class="main">
       <a href="/">Home</a>
       <a href="/about.html">About</a>
       <a href="https://denwix.com/free-tools/" rel="noopener">Free tools</a>
     </nav>
   </div>
-</header>"""
+</header>""".replace("{BA}", T["brand_a"]).replace("{BB}", T["brand_b"])
 
 _FOOTER = f"""<footer class="site">
   <div class="wrap">
 {_social_html()}
-    <p class="ft-note">Written by hand &middot; Tools referenced live at <a href="https://denwix.com/" rel="noopener">denwix.com</a> &middot; Hosted on Neocities.</p>
+    <p class="ft-note">Written by hand &middot; Tools referenced live at <a href="https://denwix.com/" rel="noopener">denwix.com</a> &middot; Hosted on {T['host']}.</p>
   </div>
 </footer>"""
 
@@ -148,7 +150,7 @@ def render_guide(meta: dict, body_html: str) -> str:
         "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
-            {"@type": "ListItem", "position": 2, "name": "Guides", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": T["section"], "item": f"{SITE}/"},
             {"@type": "ListItem", "position": 3, "name": meta["title"], "item": canonical},
         ],
     }
@@ -163,7 +165,7 @@ def render_guide(meta: dict, body_html: str) -> str:
 {body_html}
 
   <hr>
-  <p><a href="/">&larr; Back to all guides</a></p>"""
+  <p><a href="/">{T['back']}</a></p>"""
     return _page(meta["title"], meta["description"], canonical, inner, head_extra)
 
 
@@ -177,7 +179,25 @@ def render_home(guides: list[dict]) -> str:
     </a>"""
         )
     cards_html = "\n".join(cards)
-    body = f"""  <span class="kicker">Hands-on notes</span>
+    if TARGET == "firebase":
+        body = f"""  <span class="kicker">Quick fixes</span>
+  <h1>Short notes for the web jobs that keep going wrong</h1>
+  <p class="lede">Each note starts with a real problem, then gives the fix and a fast way to check it worked.</p>
+
+  <p>These are working notes, not long articles. Pick the problem you have, read two minutes, and get back to work. When a free browser tool does the fix faster, the note links to one on <a href="https://denwix.com/free-tools/" rel="noopener">Denwix</a>. Every tool there runs in your browser, with no sign-up.</p>
+
+  <div class="cards">
+{cards_html}
+  </div>
+
+  <div class="tip">
+    <strong>One habit worth keeping:</strong> change one thing at a time, then test. When two fixes go in together, you never learn which one helped.
+  </div>"""
+        title = "Denwix Notes \u2014 Quick Fixes for Everyday Web Problems"
+        description = ("Short problem-and-fix notes on images, QR codes, passwords, SEO tags, page speed "
+                       "and text cleanup, each with a quick way to check the result.")
+    else:
+        body = f"""  <span class="kicker">Hands-on notes</span>
   <h1>Small web tips that actually save you time</h1>
   <p class="lede">No fluff and no reposted listicles. These are short guides I write from my own day-to-day work &mdash; the kind of thing I wish someone had told me earlier.</p>
 
@@ -190,9 +210,9 @@ def render_home(guides: list[dict]) -> str:
   <div class="tip">
     <strong>Quick one to start:</strong> before you publish any page, open it on your phone first. Most layout and font-size problems show up there long before anyone tells you about them.
   </div>"""
-    title = "Denwix Guides \u2014 Practical Web & Tool Tips"
-    description = ("Short, practical guides on images, QR codes, passwords, SEO meta tags, faster websites "
-                   "and cleaner text \u2014 written from hands-on experience.")
+        title = "Denwix Guides \u2014 Practical Web & Tool Tips"
+        description = ("Short, practical guides on images, QR codes, passwords, SEO meta tags, faster websites "
+                       "and cleaner text \u2014 written from hands-on experience.")
     website = {
         "@context": "https://schema.org",
         "@type": "WebSite",
