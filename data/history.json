@@ -80,6 +80,15 @@
       "tool_slug": "hash-generator",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "seo-checker-daily-workflow",
+      "title": "How to fit an SEO checker into your daily content workflow",
+      "card_title": "Fit an SEO checker into your workflow",
+      "card_blurb": "Use an SEO checker to catch missing titles, meta tags and headings in your daily routine.",
+      "tool_slug": "seo-checker",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -91,6 +100,7 @@
     "text-cleaner",
     "svg-compressor",
     "ai-image-generator",
-    "hash-generator"
+    "hash-generator",
+    "seo-checker"
   ]
 }
