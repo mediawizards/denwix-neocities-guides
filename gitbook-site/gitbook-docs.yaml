@@ -6,6 +6,7 @@ site:
       key: explainers
       title: Explainers
       path: explainers
+      default: true
       children:
         - type: space
           key: explainers-en
