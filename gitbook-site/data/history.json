@@ -1,4 +1,16 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "url-cleaner-terms-example",
+      "title": "Understanding URL Cleaner Terms with a Simple Example",
+      "card_title": "URL Cleaner term guide",
+      "card_blurb": "Quick definitions and a real‑world clean‑up demo for the free URL Cleaner.",
+      "tool_slug": "url-cleaner",
+      "date": "2026-12-19",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "url-cleaner"
+  ]
 }
