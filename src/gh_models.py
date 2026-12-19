@@ -78,7 +78,7 @@ class GroqLLM:
                 if r.status_code in (401, 403):
                     raise LLMError(f"Groq rejected the key ({r.status_code}). Body: {r.text[:300]}")
                 if r.status_code == 404:
-                    last = f"{model} 404 (model unavailable)"
+                    last = f"{model} 404: {r.text[:200]}"
                     log.warning(last)
                     break  # next model
                 if r.status_code in RETRYABLE:
@@ -88,6 +88,12 @@ class GroqLLM:
                 last = f"{model} {r.status_code}: {r.text[:300]}"
                 log.warning(last)
                 break  # next model
+        try:
+            lr = self.session.get("https://api.groq.com/openai/v1/models", headers=headers, timeout=30)
+            ids = [m.get("id") for m in lr.json().get("data", [])]
+            log.error("Groq available models for this key: %s", ids)
+        except Exception as exc:  # noqa: BLE001
+            log.error("Could not list Groq models: %s", exc)
         raise LLMError(f"All Groq attempts failed. Last: {last}")
 
     def _backoff(self, attempt: int, why: str, retry_after: str | None = None):
