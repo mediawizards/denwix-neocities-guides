@@ -64,7 +64,7 @@ middle of `tools.json`. Deployed with `npx surge ./dist denwix.surge.sh`. Secret
 (account email) plus `SURGE_TOKEN`, or `SURGE_PASSWORD` instead, in which case the run gets a token from
 `https://surge.surge.sh/token` and masks it.
 
-## Fifth site: Denwix Explainers on GitBook
+## Fifth site: Denwix Explainers on GitBook (https://media-wizards-agency.gitbook.io/denwix-explainers/)
 
 `.github/workflows/gitbook.yml` with `SITE_TARGET=gitbook`: writes markdown (not HTML) into `gitbook-site/`
 (`guides/*.md`, `README.md` home, `SUMMARY.md` sidebar grouped by topic, `.gitbook.yaml`), explainer format

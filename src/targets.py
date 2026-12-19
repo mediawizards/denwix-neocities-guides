@@ -48,7 +48,7 @@ TARGETS = {
     # GitBook docs site fed by Git Sync (GitHub -> GitBook, project directory gitbook-site): markdown, not HTML
     "gitbook": {
         "root": os.path.join(REPO, "gitbook-site"),
-        "site": "https://mediawizards.gitbook.io/denwix-explainers",
+        "site": "https://media-wizards-agency.gitbook.io/denwix-explainers",
         "brand": "Denwix Explainers",
         "brand_a": "Denwix", "brand_b": "Explainers",
         "host": "GitBook",

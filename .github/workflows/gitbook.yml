@@ -1,6 +1,6 @@
 name: Daily Denwix Explainers (GitBook)
 
-# Fifth site: Denwix Explainers on GitBook (mediawizards.gitbook.io). GitBook Git Sync (GitHub -> GitBook,
+# Fifth site: Denwix Explainers on GitBook (media-wizards-agency.gitbook.io/denwix-explainers). GitBook Git Sync (GitHub -> GitBook,
 # project directory gitbook-site) imports the markdown this job commits, so the commit IS the publish.
 # No GitBook secret. Shares data/tools.json and GROQ_API_KEY.
 
