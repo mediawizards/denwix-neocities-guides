@@ -62,6 +62,15 @@
       "tool_slug": "svg-compressor",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "ai-image-generator",
+      "title": "How an AI Image Generator Simplifies Quick Visual Mockups",
+      "card_title": "Quick visuals with AI image generator",
+      "card_blurb": "Turn any description into a browser‑based placeholder image in seconds.",
+      "tool_slug": "ai-image-generator",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -71,6 +80,7 @@
     "meta-tag-generator",
     "html-minifier",
     "text-cleaner",
-    "svg-compressor"
+    "svg-compressor",
+    "ai-image-generator"
   ]
 }
