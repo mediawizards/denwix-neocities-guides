@@ -43,6 +43,15 @@ ANGLES_NOTES = [
     "a five-minute check note: how to test your current result and what to change",
 ]
 
+# Cloudflare "Denwix Handbook": lesson format, different again from guides (Neocities) and notes (Firebase).
+ANGLES_HANDBOOK = [
+    "a lesson built around one real scenario: who has the problem, what they try, what finally works",
+    "a lesson that explains the key terms first in plain words, then walks through using the tool",
+    "a lesson comparing two ways to do the same job, with when each one makes sense",
+    "a myths-versus-facts lesson that clears up common wrong beliefs about this task",
+    "a lesson written as numbered steps, saying what you should see after each step",
+]
+
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
           "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
 

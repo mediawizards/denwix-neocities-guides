@@ -25,6 +25,16 @@ TARGETS = {
         "section": "Notes",
         "back": "&larr; Back to all notes",
     },
+    # Cloudflare Workers Static Assets (the token has Workers edit, not Pages): denwix-handbook.denwix.workers.dev
+    "cloudflare": {
+        "root": os.path.join(REPO, "cloudflare-site"),
+        "site": "https://denwix-handbook.denwix.workers.dev",
+        "brand": "Denwix Handbook",
+        "brand_a": "Denwix", "brand_b": "Handbook",
+        "host": "Cloudflare",
+        "section": "Lessons",
+        "back": "&larr; Back to all lessons",
+    },
 }
 
 NAME = os.environ.get("SITE_TARGET", "neocities").strip().lower() or "neocities"

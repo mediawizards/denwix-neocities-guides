@@ -47,3 +47,11 @@ an orange accent and a problem-first "quick fix" note format (`content.ANGLES_NO
 The originality check compares every new draft against BOTH sites. Deploy is
 `firebase-tools deploy --only hosting` using secret `FIREBASE_SERVICE_ACCOUNT`
 (JSON key of a service account on Firebase project `denwix`).
+
+## Third site: Denwix Handbook on Cloudflare (https://denwix-handbook.denwix.workers.dev)
+
+`.github/workflows/cloudflare.yml` with `SITE_TARGET=cloudflare`: pages in `cloudflare-site/`, own
+history, its own stylesheet (dark indigo header, serif headings, numbered lesson rows) and a "lesson"
+format (`content.ANGLES_HANDBOOK`). Deployed as Workers Static Assets with `wrangler deploy`
+(`cloudflare-site/wrangler.jsonc`), secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`.
+The token has Workers edit but not Pages, hence workers.dev rather than pages.dev.

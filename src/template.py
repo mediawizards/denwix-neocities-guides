@@ -102,7 +102,7 @@ def _page(title: str, description: str, canonical: str, body: str, head_extra: s
 <link rel="canonical" href="{canonical}">
 <link rel="stylesheet" href="/style.css">{extra}
 </head>
-<body>
+<body class="t-{TARGET}">
 {_HEADER}
 
 <main>
@@ -230,7 +230,7 @@ def render_list(base: str, kicker: str, heading: str, lede: str, description: st
   <h1>{html.escape(heading)}{f' <small>page {page}</small>' if page > 1 else ''}</h1>
   <p class="lede">{html.escape(lede)}</p>
 
-  <div class="cards">
+  <div class="cards"{f' style="counter-reset:lesson {(page - 1) * PER_PAGE}"' if page > 1 else ''}>
 {_cards(guides)}
   </div>
 
@@ -262,7 +262,24 @@ def render_home(guides: list[dict], topics: list[dict] | None = None, total: int
             if total > HOME_LATEST else "")
     topics_block = (f'\n\n  <h2 class="topics-h">Browse by topic</h2>\n{_topics_html(topics)}'
                     if topics else "")
-    if TARGET == "firebase":
+    if TARGET == "cloudflare":
+        body = f"""  <span class="kicker">Free lessons</span>
+  <h1>Learn the small web skills that save hours</h1>
+  <p class="lede">Short lessons with one real example each, so you can follow along and finish the job today.</p>
+
+  <p>Every lesson covers one task: what it means, how to do it, and how to tell it worked. When a free browser tool makes a step easier, the lesson uses one from <a href="https://denwix.com/free-tools/" rel="noopener">Denwix</a>. You never need an account or an install.</p>
+
+  <div class="cards">
+{cards_html}
+  </div>{more}{topics_block}
+
+  <div class="tip">
+    <strong>How to use these lessons:</strong> keep the tool open in a second tab and try each step as you read. You will remember it far better.
+  </div>"""
+        title = "Denwix Handbook \u2014 Free Lessons on Everyday Web Tasks"
+        description = ("Free, beginner-friendly lessons on images, SEO tags, security, data formats and page speed, "
+                       "each built around one real example you can follow.")
+    elif TARGET == "firebase":
         body = f"""  <span class="kicker">Quick fixes</span>
   <h1>Short notes for the web jobs that keep going wrong</h1>
   <p class="lede">Each note starts with a real problem, then gives the fix and a fast way to check it worked.</p>
