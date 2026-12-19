@@ -1,0 +1,17 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Denwix Explainers
+  structure:
+    - type: section
+      key: explainers
+      title: Explainers
+      path: explainers
+      children:
+        - type: space
+          key: explainers-en
+          title: Denwix Explainers
+          path: en
+          default: true
+          content:
+            directory: ./
+            language: en
