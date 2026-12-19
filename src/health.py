@@ -67,6 +67,7 @@ def alert_open(why: str) -> int:
         "firebase": "Agar deploy fail hua: FIREBASE_SERVICE_ACCOUNT secret check karein.",
         "cloudflare": "Agar deploy fail hua: CLOUDFLARE_API_TOKEN check karein.",
         "neocities": "Agar upload fail hua: NEOCITIES_API_KEY check karein.",
+        "gitlab": "Agar push ya pipeline fail hui: GITLAB_TOKEN (scope api) check karein, ya GitLab par phone verification maang raha ho to kar dein.",
     }.get(NAME, "")
     body = (f"{why}\n\nRun: {run}\n\nAgar sab AI providers fail hue: GROQ_API_KEY badlein, ya backup ke liye "
             f"GEMINI_API_KEY / OPENROUTER_API_KEY secret daal dein.\n{hint}\n\n"

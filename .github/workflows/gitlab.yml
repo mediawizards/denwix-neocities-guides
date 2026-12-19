@@ -1,0 +1,165 @@
+name: Daily Denwix Checklists (GitLab Pages)
+
+# Sixth site: Denwix Checklists on GitLab Pages (<gitlab-username>.gitlab.io), checklist format, own history.
+# Needs ONE secret: GITLAB_TOKEN = GitLab personal access token with scope "api". The job finds the username,
+# creates the public project <username>.gitlab.io if missing, and force-pushes the built site with a tiny
+# .gitlab-ci.yml whose "pages" job publishes public/ (well under 1 of the 400 free CI minutes a day).
+
+on:
+  schedule:
+    # 21:30 UTC = 02:30 Asia/Karachi, three hours after the GitBook run.
+    - cron: "30 21 * * *"
+    # self-repair retry: same job again later; it does nothing if today\'s post already exists
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many checklists this run"
+        type: string
+        default: "1"
+      dry_run:
+        description: "Build but do not deploy to GitLab"
+        type: boolean
+        default: false
+      no_shot:
+        description: "Skip the tool screenshot"
+        type: boolean
+        default: false
+      rebuild_only:
+        description: "No new checklist, just rebuild + deploy home/archive/topic pages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-guides   # same group as the other site workflows so commit-backs never race
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE_TARGET: gitlab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: GitLab project
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          if [ -z "$GITLAB_TOKEN" ]; then echo "::error::Secret GITLAB_TOKEN is not set"; exit 1; fi
+          api=https://gitlab.com/api/v4
+          user=$(curl -sS -H "PRIVATE-TOKEN: $GITLAB_TOKEN" $api/user | python3 -c 'import sys,json; print(json.load(sys.stdin).get("username",""))')
+          if [ -z "$user" ]; then echo "::error::GITLAB_TOKEN rejected (needs scope api)"; exit 1; fi
+          proj="$user.gitlab.io"
+          enc=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$user/$proj")
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "PRIVATE-TOKEN: $GITLAB_TOKEN" "$api/projects/$enc")
+          if [ "$code" = "404" ]; then
+            curl -sS -f -X POST -H "PRIVATE-TOKEN: $GITLAB_TOKEN" "$api/projects" \
+              --data-urlencode "name=$proj" --data-urlencode "path=$proj" \
+              --data-urlencode "visibility=public" --data-urlencode "pages_access_level=public" > /dev/null
+            echo "Created GitLab project $user/$proj"
+          fi
+          echo "GITLAB_USER=$user" >> "$GITHUB_ENV"
+          echo "GITLAB_PROJECT=$proj" >> "$GITHUB_ENV"
+          echo "GITLAB_PAGES_URL=https://$proj" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ "${{ inputs.no_shot }}" != "true" ]; then python -m playwright install --with-deps chromium; fi
+
+      - name: Generate
+        id: gen
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          # backup AI providers (used only if Groq fails; a missing secret is skipped)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNT: ${{ inputs.count || '1' }}
+          NOSHOT: ${{ inputs.no_shot && 'true' || 'false' }}
+          REBUILD: ${{ inputs.rebuild_only && 'true' || 'false' }}
+        run: |
+          args="--count ${COUNT:-1}"
+          if [ "$NOSHOT" = "true" ]; then args="$args --no-shot"; fi
+          if [ "$REBUILD" = "true" ]; then args="$args --rebuild-only"; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then args="$args --skip-if-done-today"; fi
+          python -m src.main $args
+
+      - name: Deploy to GitLab Pages
+        if: ${{ !inputs.dry_run && steps.gen.outputs.skipped != 'true' }}
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          rm -rf "$RUNNER_TEMP/gl" && mkdir -p "$RUNNER_TEMP/gl/public"
+          # public files only: no data/, no dotfiles
+          rsync -a --exclude data --exclude '.*' gitlab-site/ "$RUNNER_TEMP/gl/public/"
+          grep -rl "__SITE_URL__" "$RUNNER_TEMP/gl/public" | xargs -r sed -i "s#__SITE_URL__#$GITLAB_PAGES_URL#g"
+          cat > "$RUNNER_TEMP/gl/.gitlab-ci.yml" <<'YML'
+          # Built by GitHub Actions (mediawizards/denwix-neocities-guides); this job only publishes public/.
+          pages:
+            image: alpine:latest
+            script:
+              - echo "Static site already built"
+            artifacts:
+              paths:
+                - public
+            rules:
+              - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+          YML
+          sed -i 's/^          //' "$RUNNER_TEMP/gl/.gitlab-ci.yml"
+          cd "$RUNNER_TEMP/gl"
+          git init -q -b main
+          git config user.name "denwix-guides-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Denwix Checklists ${{ github.run_id }}"
+          git push -q --force "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GITLAB_USER}/${GITLAB_PROJECT}.git" main
+
+      - name: Commit generated content
+        if: ${{ success() && !inputs.dry_run && steps.gen.outputs.skipped != 'true' }}
+        run: |
+          git config user.name "denwix-guides-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gitlab-site
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "New GitLab checklist ${{ github.run_id }} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -X ours origin "${GITHUB_REF_NAME}" && \
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "Push failed" >&2; exit 1
+
+      - name: Check the new post is live
+        id: live
+        if: ${{ success() && !inputs.dry_run && !inputs.rebuild_only && steps.gen.outputs.skipped != 'true' }}
+        run: python -m src.health live
+
+      - name: Alert owner (GitHub issue)
+        if: ${{ failure() && (steps.live.outcome == 'failure' || github.event.schedule == '0 2 * * *') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.health alert-open "Aaj ka post publish nahi hua (main run + retry dono fail), ya naya post live site par nahi mila."
+
+      - name: Clear alert
+        if: ${{ success() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.health alert-close

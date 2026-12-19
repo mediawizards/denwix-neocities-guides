@@ -70,3 +70,10 @@ middle of `tools.json`. Deployed with `npx surge ./dist denwix.surge.sh`. Secret
 (`guides/*.md`, `README.md` home, `SUMMARY.md` sidebar grouped by topic, `.gitbook.yaml`), explainer format
 (`content.ANGLES_EXPLAINERS`). GitBook Git Sync (GitHub -> GitBook, project directory `gitbook-site`) publishes
 each commit. No secret.
+
+## Sixth site: Denwix Checklists on GitLab Pages (https://<gitlab-username>.gitlab.io)
+
+`.github/workflows/gitlab.yml` with `SITE_TARGET=gitlab`: pages in `gitlab-site/` (static files use `__SITE_URL__`,
+replaced at deploy), checklist format (`content.ANGLES_CHECKLISTS`). One secret, `GITLAB_TOKEN` (personal access
+token, scope `api`). The job reads the username, creates the public project `<username>.gitlab.io` if missing and
+force-pushes `public/` plus a tiny `.gitlab-ci.yml` whose `pages` job publishes it.
