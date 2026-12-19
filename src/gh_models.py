@@ -15,7 +15,7 @@ log = logging.getLogger("llm")
 
 ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 # First that answers wins. 70b for quality, 8b-instant as a fast fallback.
-DEFAULT_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+DEFAULT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 RETRYABLE = {408, 429, 500, 502, 503, 504}
 
 
@@ -33,15 +33,18 @@ def _token() -> str:
 
 class GroqLLM:
     def __init__(self, models: list[str] | None = None, temperature: float = 0.8,
-                 max_retries: int = 4, session: requests.Session | None = None, sleep=time.sleep):
+                 max_retries: int = 4, session: requests.Session | None = None, sleep=time.sleep,
+                 default_max_tokens: int = 8000):
         self.models = models or DEFAULT_MODELS
         self.temperature = temperature
         self.max_retries = max_retries
         self.session = session or requests.Session()
         self.sleep = sleep
+        self.default_max_tokens = default_max_tokens
         self.last_model: str | None = None
 
-    def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int = 4000) -> str:
+    def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int | None = None) -> str:
+        max_tokens = max_tokens or self.default_max_tokens
         headers = {"Authorization": f"Bearer {_token()}", "Content-Type": "application/json"}
         last = ""
         for model in self.models:
@@ -53,6 +56,8 @@ class GroqLLM:
             }
             if json_mode:
                 body["response_format"] = {"type": "json_object"}
+            if model.startswith("openai/gpt-oss"):
+                body["reasoning_effort"] = "medium"
             for attempt in range(1, self.max_retries + 1):
                 try:
                     r = self.session.post(ENDPOINT, headers=headers, json=body, timeout=90)
