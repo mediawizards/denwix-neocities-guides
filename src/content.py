@@ -1,0 +1,176 @@
+"""Turn a Denwix tool fact sheet into an original tutorial guide via GitHub Models,
+then render it to HTML that matches the site's style."""
+from __future__ import annotations
+
+import json
+import logging
+import re
+
+import markdown as md_lib
+
+log = logging.getLogger("content")
+
+SYSTEM = """You are an experienced web developer who writes short, honest, practical tutorials in plain English.
+Rules you never break:
+- Describe ONLY what the TOOL FACTS state. Never invent features, numbers, studies, quotes or dates.
+- Every tip must be your own, in your own words. Do not copy phrasing from the facts or from anywhere.
+- No marketing fluff, no keyword stuffing, no comparisons with named competitor products.
+- Write for a real reader: concrete steps, realistic examples, plain everyday words.
+- Readability matters: short sentences (mostly under 18 words, none over 25), common words.
+- Use ONLY the one ALLOWED LINK, as a natural inline markdown link, once or twice at most.
+Return one valid JSON object and nothing else."""
+
+ANGLES = [
+    "a step-by-step beginner tutorial",
+    "common mistakes and how to avoid them",
+    "a short troubleshooting guide for typical problems",
+    "a quick checklist for getting good results",
+    "explain the idea first, then show how the tool helps",
+    "where this tool fits into a bigger everyday workflow",
+]
+
+BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
+          "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
+
+
+def slugify(text: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return re.sub(r"-{2,}", "-", s)[:60] or "guide"
+
+
+def build_prompt(tool: dict, angle: str, avoid_titles: list[str], feedback: str = "") -> str:
+    avoid = "\n".join(f"- {t}" for t in avoid_titles[-40:]) or "- (none yet)"
+    return f"""Write one original tutorial about the free Denwix tool below, from this ANGLE: {angle}
+
+TOOL FACTS (the only source of truth):
+name: {tool['name']}
+what it does: {tool['facts']}
+
+ALLOWED LINK (the only URL you may use, as a natural inline markdown link, once or twice):
+{tool['name']} -> {tool['url']}
+
+TITLES ALREADY PUBLISHED (yours must cover a clearly different angle, not a reworded copy):
+{avoid}
+
+LENGTH: 550-850 words in the markdown body.
+
+STRUCTURE of the markdown body (no H1, the title is separate):
+- Start with 1-2 short intro paragraphs (do NOT repeat the lede sentence).
+- 4-7 sections with "## " headings. Short paragraphs of 2-4 sentences.
+- Include at least one small markdown table built only from the facts (2-3 columns, 3-6 rows).
+- Use a numbered or bulleted list where it helps.
+- Put the ALLOWED LINK in the section where it is genuinely useful, with natural anchor text.
+- End with a short "## Bottom line" paragraph.
+- Avoid these phrases: {', '.join(BANNED)}.
+{('FIX THESE PROBLEMS FROM YOUR LAST DRAFT: ' + feedback) if feedback else ''}
+
+Return a JSON object with exactly these keys:
+{{"title": "clear title, max 70 characters, no site name",
+  "slug": "short-kebab-case-slug",
+  "description": "meta description, 120-156 characters",
+  "kicker": "one or two word category label",
+  "meta_line": "A short guide \u00b7 two lowercase topic words",
+  "lede": "one plain sentence that sets up the guide, max 160 characters",
+  "card_title": "home-page card title, max 40 characters",
+  "card_blurb": "home-page card blurb, max 90 characters",
+  "markdown": "the full guide body in markdown"}}"""
+
+
+def parse_json(text: str) -> dict:
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
+    try:
+        data = json.loads(text, strict=False)
+    except json.JSONDecodeError:
+        a, b = text.find("{"), text.rfind("}")
+        if a < 0 or b <= a:
+            raise ValueError("model reply was not JSON")
+        data = json.loads(text[a:b + 1], strict=False)
+    if isinstance(data, list) and data:
+        data = data[0]
+    if not isinstance(data, dict):
+        raise ValueError("model JSON is not an object")
+    return data
+
+
+def normalize(data: dict, tool: dict) -> dict:
+    body = str(data.get("markdown") or data.get("body") or "").strip()
+    body = re.sub(r"^#\s+[^\n]*\n+", "", body)             # drop a stray H1
+    body = re.sub(r"!\[[^\]]*\]\(\s*data:[^)]*\)\n?", "", body)  # drop inline data: images
+    title = re.sub(r"\s+", " ", str(data.get("title", ""))).strip().strip('"')
+    slug = slugify(str(data.get("slug") or title or tool["slug"]))
+    return {
+        "title": title,
+        "slug": slug,
+        "description": str(data.get("description", "")).strip()[:170],
+        "kicker": str(data.get("kicker", tool.get("category", "Guide"))).strip()[:24],
+        "meta_line": str(data.get("meta_line", "A short guide")).strip()[:60],
+        "lede": str(data.get("lede", "")).strip()[:200],
+        "card_title": str(data.get("card_title", title)).strip()[:40],
+        "card_blurb": str(data.get("card_blurb", "")).strip()[:90],
+        "markdown": body,
+        "tool_slug": tool["slug"],
+        "tool_url": tool["url"],
+    }
+
+
+def word_count(text: str) -> int:
+    return len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]*", text))
+
+
+def validate(a: dict) -> list[str]:
+    """Return a list of hard problems (empty = good enough to publish)."""
+    p = []
+    body = a["markdown"]
+    if not a["title"]:
+        p.append("missing title")
+    if not a["slug"]:
+        p.append("missing slug")
+    if not a["description"] or len(a["description"]) < 80:
+        p.append("meta description too short")
+    if a["tool_url"] not in body:
+        p.append("the allowed tool link is missing from the body")
+    h2 = re.findall(r"^##\s+.+$", body, re.M)
+    if len(h2) < 3:
+        p.append(f"only {len(h2)} '##' sections (need at least 3)")
+    w = word_count(body)
+    if w < 400:
+        p.append(f"too short: {w} words")
+    low = body.lower()
+    bad = [b for b in BANNED if b in low]
+    if bad:
+        p.append("remove phrases: " + ", ".join(bad))
+    return p
+
+
+_WORD = re.compile(r"[a-z0-9']+")
+
+
+def _shingles(text: str, n: int = 8) -> set:
+    words = _WORD.findall(text.lower())
+    return {" ".join(words[i:i + n]) for i in range(max(0, len(words) - n + 1))}
+
+
+def overlap_ratio(new_text: str, existing_texts: list[str]) -> float:
+    """Share of the new text's 8-word phrases that also appear in any existing guide."""
+    new = _shingles(new_text)
+    if not new:
+        return 0.0
+    seen: set = set()
+    for t in existing_texts:
+        seen |= _shingles(t)
+    hits = sum(1 for s in new if s in seen)
+    return hits / len(new)
+
+
+def markdown_to_html(md: str) -> str:
+    html = md_lib.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
+    # add rel=noopener to external links and open denwix in the same tab (internal links are relative)
+    html = re.sub(r'<a href="(https?://[^"]+)">', r'<a href="\1" rel="noopener">', html)
+    return html
+
+
+def figure_html(img_path: str, alt: str, caption: str) -> str:
+    cap = f'<figcaption class="fig-cap">{caption}</figcaption>' if caption else ""
+    return (f'  <figure class="shot">\n    <img src="{img_path}" alt="{alt}" loading="lazy">\n'
+            f'    {cap}\n  </figure>')

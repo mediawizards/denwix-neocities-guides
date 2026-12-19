@@ -1,0 +1,156 @@
+"""Daily run: write a new tutorial with GitHub Models, screenshot the tool, build the page
+and deploy it to Neocities. Designed to run in GitHub Actions. Nothing runs on a local PC.
+
+  python -m src.main                 # one guide, screenshot, deploy
+  python -m src.main --count 1 --dry-run   # build locally, do not deploy
+  python -m src.main --no-shot       # skip the screenshot
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import logging
+import os
+import random
+import sys
+
+from . import content, deploy, site, template
+from .gh_models import GitHubModels, LLMError
+from .screenshot import capture
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("main")
+
+MAX_TRIES = 3
+MAX_OVERLAP = 0.08
+
+
+def unique_slug(slug: str, taken: set) -> str:
+    if slug not in taken:
+        return slug
+    i = 2
+    while f"{slug}-{i}" in taken:
+        i += 1
+    return f"{slug}-{i}"
+
+
+def generate_one(llm: GitHubModels, tool: dict, history: dict) -> dict | None:
+    avoid = [g["title"] for g in history["guides"]]
+    existing = site.guide_texts()
+    angle = random.choice(content.ANGLES)
+    feedback = ""
+    best: dict | None = None
+    for attempt in range(1, MAX_TRIES + 1):
+        try:
+            raw = llm.complete(content.SYSTEM, content.build_prompt(tool, angle, avoid, feedback))
+            art = content.normalize(content.parse_json(raw), tool)
+        except (LLMError, ValueError) as exc:
+            feedback = f"your last reply was not valid JSON ({str(exc)[:80]}); return ONE valid JSON object"
+            log.warning("Draft %d parse problem: %s", attempt, exc)
+            continue
+        problems = content.validate(art)
+        ratio = content.overlap_ratio(art["markdown"], existing)
+        if ratio > MAX_OVERLAP:
+            problems.append(f"too similar to an existing guide ({ratio:.0%}); use different wording and examples")
+        if not problems:
+            return art
+        best = best or art
+        feedback = "; ".join(problems)
+        log.warning("Draft %d needs work: %s", attempt, feedback)
+    return best  # publish the best effort rather than nothing
+
+
+def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
+    taken = site.existing_slugs(history)
+    art["slug"] = unique_slug(art["slug"], taken)
+    meta = {k: art[k] for k in ("slug", "title", "description", "kicker", "meta_line", "lede")}
+
+    uploads = []
+    if do_shot:
+        img_rel = f"guides/img/{art['slug']}.webp"
+        img_abs = os.path.join(site.ROOT, img_rel)
+        tool = next((t for t in site.load_tools() if t["slug"] == art["tool_slug"]), None)
+        shot = capture(art["tool_url"], img_abs) if tool else None
+        if shot:
+            meta["figure_html"] = content.figure_html(f"/{img_rel}",
+                                                       f"The {art['tool_slug'].replace('-', ' ')} tool on Denwix",
+                                                       "The Denwix tool this guide refers to.")
+            uploads.append((img_rel, img_abs))
+
+    body_html = content.markdown_to_html(art["markdown"])
+    page = template.render_guide(meta, body_html)
+    guide_rel = f"guides/{art['slug']}.html"
+    guide_abs = os.path.join(site.ROOT, guide_rel)
+    os.makedirs(os.path.dirname(guide_abs), exist_ok=True)
+    with open(guide_abs, "w", encoding="utf-8") as f:
+        f.write(page)
+    uploads.insert(0, (guide_rel, guide_abs))
+
+    history["guides"].append({
+        "slug": art["slug"], "title": art["title"],
+        "card_title": art["card_title"] or art["title"][:40],
+        "card_blurb": art["card_blurb"] or art["description"][:90],
+        "tool_slug": art["tool_slug"], "date": dt.date.today().isoformat(), "origin": "auto",
+    })
+    used = history["used_tool_slugs"]
+    if art["tool_slug"] in used:
+        used.remove(art["tool_slug"])
+    used.append(art["tool_slug"])
+    return {"uploads": uploads, "title": art["title"], "slug": art["slug"]}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--count", type=int, default=1)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-shot", action="store_true")
+    args = ap.parse_args(argv)
+
+    history = site.load_history()
+    tools = site.load_tools()
+    llm = GitHubModels()
+    all_uploads: list[tuple[str, str]] = []
+    made = 0
+
+    for _ in range(max(1, args.count)):
+        tool = site.pick_tool(tools, history)
+        log.info("Writing a guide about: %s", tool["name"])
+        try:
+            art = generate_one(llm, tool, history)
+        except Exception as exc:  # noqa: BLE001
+            log.error("Generation failed for %s: %s", tool["name"], exc)
+            # rotate the tool to the back so the next run tries a different one
+            used = history["used_tool_slugs"]
+            if tool["slug"] in used:
+                used.remove(tool["slug"])
+            used.append(tool["slug"])
+            continue
+        if not art:
+            continue
+        result = build_and_record(art, history, do_shot=not args.no_shot)
+        all_uploads += result["uploads"]
+        made += 1
+        log.info("Built guide: %s (%s)", result["title"], result["slug"])
+
+    if made == 0:
+        log.error("No guide produced this run")
+        return 1
+
+    site.rebuild_index(history)
+    site.rebuild_sitemap(history)
+    all_uploads += [("index.html", os.path.join(site.ROOT, "index.html")),
+                    ("sitemap.xml", os.path.join(site.ROOT, "sitemap.xml"))]
+
+    if args.dry_run:
+        log.info("Dry run: built %d guide(s), skipping Neocities deploy", made)
+    else:
+        deploy.upload(all_uploads)
+        log.info("Deployed %d guide(s) to Neocities", made)
+
+    site.save_json(site.HISTORY, history)
+    log.info("Done. %d guide(s) this run.", made)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

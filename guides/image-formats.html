@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick the Right Image Format (PNG, JPG, WebP) — Denwix Guides</title>
+<meta name="description" content="A simple rule for choosing between PNG, JPG and WebP so your pages stay light without the images looking rough.">
+<link rel="canonical" href="https://denwix.neocities.org/guides/image-formats.html">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">Denwix<span>Guides</span></a>
+    <nav class="main">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="https://denwix.com/free-tools/" rel="noopener">Free tools</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <span class="kicker">Images</span>
+  <h1>Pick the right image format without overthinking it</h1>
+  <p class="meta">A short guide · images, web performance</p>
+  <p class="lede">Most heavy web pages are heavy because of their images. The fix is rarely a fancy tool — it is just choosing the right format for each picture.</p>
+
+  <p>Here is the rule I keep in my head. Ask one question about the image: does it have smooth colour gradients, like a photo, or flat areas and sharp edges, like a logo or a screenshot? That single question decides almost everything.</p>
+
+  <h2>The one-line rule</h2>
+  <ul>
+    <li><strong>Photos and anything with gradients</strong> → JPG, or WebP if you want it smaller.</li>
+    <li><strong>Logos, icons, screenshots, flat graphics</strong> → PNG, or SVG if it was drawn as vectors.</li>
+    <li><strong>Need transparency</strong> → PNG or WebP. Never JPG, it cannot hold a transparent background.</li>
+  </ul>
+
+  <h2>What each format is actually good at</h2>
+  <table>
+    <tr><th>Format</th><th>Best for</th><th>Watch out for</th></tr>
+    <tr><td>JPG</td><td>Photographs, busy backgrounds</td><td>Blurry edges on text; no transparency</td></tr>
+    <tr><td>PNG</td><td>Logos, screenshots, sharp lines, transparency</td><td>Large files if you use it for photos</td></tr>
+    <tr><td>WebP</td><td>Either of the above, usually smaller</td><td>A few very old browsers; keep a fallback for print</td></tr>
+    <tr><td>SVG</td><td>Logos and icons drawn as shapes</td><td>Useless for photos; keep the code tidy</td></tr>
+  </table>
+
+  <h2>Three habits that keep images light</h2>
+  <p><strong>1. Resize before you compress.</strong> A photo straight off a phone can be 4000 pixels wide. If it only shows at 800 pixels on your page, shrink the file to about 1600 wide first. You throw away data nobody could see anyway, and the file drops hard.</p>
+  <p><strong>2. Export at the size you need, not "just in case".</strong> A hero banner and a thumbnail are not the same picture. Save two versions instead of loading the big one everywhere.</p>
+  <p><strong>3. Check the saved size, not how it looks on your screen.</strong> A retina laptop hides a lot of bloat. Look at the actual kilobytes before you call it done. For most in-content images, aim under 150&nbsp;KB.</p>
+
+  <div class="tip">
+    <strong>My quick check:</strong> if a single image is over 300&nbsp;KB and it is not a full-width photo, something is wrong. Re-export it before blaming your hosting.
+  </div>
+
+  <h2>Switching formats</h2>
+  <p>If you already have a PNG photo that should have been a JPG, you do not need heavy desktop software to swap it. A browser converter does it in a couple of clicks and keeps the file on your machine. I use the <a href="https://denwix.com/image-converter/" rel="noopener">free Image Converter on Denwix</a> for one-off changes, and the <a href="https://denwix.com/svg-compressor/" rel="noopener">SVG Compressor</a> when an icon file has grown bloated with editor junk.</p>
+
+  <h2>Bottom line</h2>
+  <p>Match the format to the picture, resize before you compress, and judge the result in kilobytes. Do that and your pages load faster without anyone noticing a drop in quality — which is exactly the point.</p>
+
+  <hr>
+  <p><a href="/">← Back to all guides</a></p>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    Written by hand · Tools referenced live at <a href="https://denwix.com/" rel="noopener">denwix.com</a> · Hosted on Neocities.
+  </div>
+</footer>
+</body>
+</html>

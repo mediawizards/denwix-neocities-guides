@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trim a Slow Page Down — Denwix Guides</title>
+<meta name="description" content="Two quick wins for a faster website: minify your HTML and CSS, and strip out the CSS rules nothing on the page uses.">
+<link rel="canonical" href="https://denwix.neocities.org/guides/faster-website.html">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">Denwix<span>Guides</span></a>
+    <nav class="main">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="https://denwix.com/free-tools/" rel="noopener">Free tools</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <span class="kicker">Performance</span>
+  <h1>Trim a slow page down</h1>
+  <p class="meta">A short guide · performance, front-end</p>
+  <p class="lede">Before you reach for a caching plugin or a faster host, clean up what you are actually sending. Two small jobs often shave off more weight than people expect.</p>
+
+  <p>A page is just text files travelling to a browser. The less text, the faster it arrives. These two wins are safe, quick, and you can do them on almost any site.</p>
+
+  <h2>Win one: minify your markup</h2>
+  <p>The HTML and CSS you write is full of spaces, line breaks and comments that help <em>you</em> read it. The browser does not need any of them. Minifying strips that out, so a file that was 60&nbsp;KB might ship at 42&nbsp;KB — same page, less to download.</p>
+  <ul>
+    <li>Keep your readable source file; minify only the copy you upload.</li>
+    <li>Minify CSS and HTML separately so you can re-edit the originals later.</li>
+    <li>It changes nothing a visitor sees — only the file size.</li>
+  </ul>
+
+  <h2>Win two: delete CSS nobody uses</h2>
+  <p>Most sites load one big stylesheet on every page, even though each page only uses a slice of it. Old rules from redesigns pile up and never get removed. That dead weight still has to download and be parsed.</p>
+  <p>Finding it by hand is miserable. A tool can compare your stylesheet against the actual page and tell you which rules never match anything, so you can cut them with confidence.</p>
+
+  <table>
+    <tr><th>Step</th><th>What it removes</th><th>Typical saving</th></tr>
+    <tr><td>Minify HTML + CSS</td><td>Spaces, comments, line breaks</td><td>20–35% of the file</td></tr>
+    <tr><td>Remove unused CSS</td><td>Rules the page never applies</td><td>Varies — often a lot</td></tr>
+  </table>
+
+  <div class="tip">
+    <strong>Measure once before and once after.</strong> Note the page weight first, make the change, then check again. If you cannot see the saving in numbers, you will never know it worked.
+  </div>
+
+  <h2>Doing it</h2>
+  <p>Both jobs run fine in the browser. I shrink markup with the <a href="https://denwix.com/html-minifier/" rel="noopener">HTML Minifier on Denwix</a>, then hunt down dead styles with the <a href="https://denwix.com/unused-css-finder/" rel="noopener">Unused CSS Finder</a>. Keep your source files, upload the slimmed copies, and re-test.</p>
+
+  <h2>Bottom line</h2>
+  <p>Send less text. Minify what you ship and drop the CSS that does nothing. It is unglamorous, it is free, and it is the first thing I do before touching anything more complicated.</p>
+
+  <hr>
+  <p><a href="/">← Back to all guides</a></p>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    Written by hand · Tools referenced live at <a href="https://denwix.com/" rel="noopener">denwix.com</a> · Hosted on Neocities.
+  </div>
+</footer>
+</body>
+</html>
