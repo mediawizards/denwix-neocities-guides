@@ -1,4 +1,4 @@
-"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare, surge or render.
+"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare or surge.
 Both share data/tools.json and the Groq key; each has its own pages, history and look."""
 from __future__ import annotations
 
@@ -44,16 +44,6 @@ TARGETS = {
         "host": "Surge",
         "section": "Recipes",
         "back": "&larr; Back to all recipes",
-    },
-    # Render static site (repo-connected, Root Directory render-site): Render deploys on every push there
-    "render": {
-        "root": os.path.join(REPO, "render-site"),
-        "site": "https://denwix-answers.onrender.com",
-        "brand": "Denwix Answers",
-        "brand_a": "Denwix", "brand_b": "Answers",
-        "host": "Render",
-        "section": "Answers",
-        "back": "&larr; Back to all answers",
     },
 }
 

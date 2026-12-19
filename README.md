@@ -63,10 +63,3 @@ stylesheet and a "task recipe" format (`content.ANGLES_RECIPES`); tools are pick
 middle of `tools.json`. Deployed with `npx surge ./dist denwix.surge.sh`. Secrets: `SURGE_LOGIN`
 (account email) plus `SURGE_TOKEN`, or `SURGE_PASSWORD` instead, in which case the run gets a token from
 `https://surge.surge.sh/token` and masks it.
-
-## Fifth site: Denwix Answers on Render (https://denwix-answers.onrender.com)
-
-`.github/workflows/render.yml` with `SITE_TARGET=render`: pages in `render-site/`, plum stylesheet,
-"one question, one answer" format (`content.ANGLES_ANSWERS`). The Render static site is connected to
-this repo (Root Directory `render-site`, Build Command `rm -rf data`, Publish Directory `.`), so the
-commit the workflow pushes is the deploy. No Render secret.

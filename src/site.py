@@ -46,8 +46,6 @@ def pick_tool(tools: list[dict], history: dict) -> dict:
         order = list(reversed(tools))
     elif TARGET == "surge":
         order = tools[len(tools) // 2:] + tools[:len(tools) // 2]
-    elif TARGET == "render":  # Render answers start a quarter of the way in
-        order = tools[len(tools) // 4:] + tools[:len(tools) // 4]
     else:
         order = tools
     for t in order:
