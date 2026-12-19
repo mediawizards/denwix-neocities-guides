@@ -89,6 +89,15 @@
       "tool_slug": "seo-checker",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "keyword-density-checker-troubleshooting",
+      "title": "Keyword Density Checker: Quick Troubleshooting Guide",
+      "card_title": "Fix Keyword Density Issues",
+      "card_blurb": "Simple steps to resolve common checker problems fast.",
+      "tool_slug": "keyword-density-checker",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -101,6 +110,7 @@
     "svg-compressor",
     "ai-image-generator",
     "hash-generator",
-    "seo-checker"
+    "seo-checker",
+    "keyword-density-checker"
   ]
 }
