@@ -37,7 +37,7 @@ def unique_slug(slug: str, taken: set) -> str:
 def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
     avoid = [g["title"] for g in history["guides"]]
     existing = site.guide_texts()
-    angle = random.choice({"firebase": content.ANGLES_NOTES, "cloudflare": content.ANGLES_HANDBOOK, "surge": content.ANGLES_RECIPES}.get(site.TARGET, content.ANGLES))
+    angle = random.choice({"firebase": content.ANGLES_NOTES, "cloudflare": content.ANGLES_HANDBOOK, "surge": content.ANGLES_RECIPES, "render": content.ANGLES_ANSWERS}.get(site.TARGET, content.ANGLES))
     feedback = ""
     best: dict | None = None
     best_score = 1 << 30
@@ -173,7 +173,7 @@ def main(argv=None) -> int:
 
     if args.dry_run:
         log.info("Dry run: built %d guide(s), skipping deploy", made)
-    elif site.TARGET in ("firebase", "cloudflare", "surge"):
+    elif site.TARGET in ("firebase", "cloudflare", "surge", "render"):
         # these deploy the whole site folder in the workflow step after this script
         log.info("Built %d file(s); %s deploy runs in the next workflow step", len(all_uploads), site.TARGET)
     else:

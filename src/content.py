@@ -61,6 +61,15 @@ ANGLES_RECIPES = [
     "a recipe that starts from a real file or page someone has, and ends with a check that proves it worked",
 ]
 
+# Render "Denwix Answers": one real question per page, answer first, then why and an example.
+ANGLES_ANSWERS = [
+    "an answer page for one question people really search: give the direct answer in the first two sentences, then why",
+    "an answer page that settles a 'which one should I use' question with a short comparison table",
+    "an answer page for a 'why is this happening' question: the likely causes in order, and how to confirm each",
+    "an answer page for a 'how much / how long / how big' question, with real numbers and a worked example",
+    "an answer page for an 'is it safe / is it worth it' question, with the honest trade-offs",
+]
+
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
           "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
 
