@@ -1,4 +1,16 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "unix-timestamp-converter-recipe",
+      "title": "Unix Timestamp Converter recipe: avoid common pitfalls",
+      "card_title": "Unix Timestamp Converter recipe",
+      "card_blurb": "Step‑by‑step guide that spots errors and shows quick fixes.",
+      "tool_slug": "unix-timestamp-converter",
+      "date": "2026-12-19",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "unix-timestamp-converter"
+  ]
 }
