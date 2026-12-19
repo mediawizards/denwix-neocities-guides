@@ -35,7 +35,9 @@ def _token() -> str:
 class GroqLLM:
     def __init__(self, models: list[str] | None = None, temperature: float = 0.8,
                  max_retries: int = 4, session: requests.Session | None = None, sleep=time.sleep,
-                 default_max_tokens: int = 8000):
+                 default_max_tokens: int = 8000, key: str | None = None, name: str = "groq"):
+        self.key = key
+        self.name = name
         self.models = models or DEFAULT_MODELS
         self.temperature = temperature
         self.max_retries = max_retries
@@ -48,7 +50,7 @@ class GroqLLM:
 
     def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int | None = None) -> str:
         max_tokens = max_tokens or self.default_max_tokens
-        headers = {"Authorization": f"Bearer {_token()}", "Content-Type": "application/json"}
+        headers = {"Authorization": f"Bearer {self.key or _token()}", "Content-Type": "application/json"}
         models = list(self._working_models or self.models)
         try:
             return self._run(models, headers, system, prompt, json_mode, max_tokens)
@@ -245,14 +247,16 @@ class ChainLLM:
 
 def make_llm() -> ChainLLM:
     providers: list = []
-    if _keys(("GROQ_API_KEY", "GROQ_TOKEN")):
-        providers.append(GroqLLM())
+    # every Groq key (GROQ_API_KEY may hold a comma list, plus GROQ_API_KEY_2/_3) is its own provider:
+    # a second Groq account has its own free quota, so it is a real backup when the first runs out
+    for i, key in enumerate(_keys(("GROQ_API_KEY", "GROQ_TOKEN", "GROQ_API_KEY_2", "GROQ_API_KEY_3")), 1):
+        providers.append(GroqLLM(key=key, name=f"groq{i}"))
     for name, endpoint, key_names, models in FALLBACKS:
         ep = endpoint() if callable(endpoint) else endpoint
         keys = _keys(key_names)
         if ep and keys:
             providers.append(OpenAICompatLLM(name, ep, keys, models))
     if not providers:
-        raise LLMError("No AI key configured (GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / Cloudflare)")
+        raise LLMError("No AI key configured (GROQ_API_KEY / GROQ_API_KEY_2 / GEMINI_API_KEY / OPENROUTER_API_KEY / Cloudflare)")
     log.info("AI providers in order: %s", [getattr(p, "name", "groq") for p in providers])
     return ChainLLM(providers)
