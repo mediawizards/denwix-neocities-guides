@@ -61,13 +61,16 @@ class GitHubModels:
                 body["response_format"] = {"type": "json_object"}
             for attempt in range(1, self.max_retries + 1):
                 try:
-                    r = self.session.post(ENDPOINT, headers=headers, json=body, timeout=90)
+                    r = self.session.post(ENDPOINT, headers=headers, json=body, timeout=90, allow_redirects=False)
                 except requests.RequestException as exc:
                     last_err = exc
                     self._backoff(attempt, f"network {exc.__class__.__name__}")
                     continue
-                log.info("GitHub Models HTTP %s model=%s ct=%s len=%s",
-                         r.status_code, model, r.headers.get("content-type"), len(r.text or ""))
+                log.info("GitHub Models HTTP %s model=%s url=%s ct=%s loc=%s len=%s",
+                         r.status_code, model, r.url, r.headers.get("content-type"),
+                         r.headers.get("location"), len(r.text or ""))
+                if r.status_code in (301, 302, 307, 308):
+                    raise LLMError(f"endpoint redirected to {r.headers.get('location')!r} (fix ENDPOINT)")
                 if r.status_code == 200:
                     try:
                         text = r.json()["choices"][0]["message"]["content"]
