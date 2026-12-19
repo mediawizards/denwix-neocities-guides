@@ -1,4 +1,4 @@
-"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare or surge.
+"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare, surge or gitbook.
 Both share data/tools.json and the Groq key; each has its own pages, history and look."""
 from __future__ import annotations
 
@@ -44,6 +44,16 @@ TARGETS = {
         "host": "Surge",
         "section": "Recipes",
         "back": "&larr; Back to all recipes",
+    },
+    # GitBook docs site fed by Git Sync (GitHub -> GitBook, project directory gitbook-site): markdown, not HTML
+    "gitbook": {
+        "root": os.path.join(REPO, "gitbook-site"),
+        "site": "https://mediawizards.gitbook.io/denwix-explainers",
+        "brand": "Denwix Explainers",
+        "brand_a": "Denwix", "brand_b": "Explainers",
+        "host": "GitBook",
+        "section": "Explainers",
+        "back": "Back to all explainers",
     },
 }
 

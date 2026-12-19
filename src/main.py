@@ -37,7 +37,7 @@ def unique_slug(slug: str, taken: set) -> str:
 def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
     avoid = [g["title"] for g in history["guides"]]
     existing = site.guide_texts()
-    angle = random.choice({"firebase": content.ANGLES_NOTES, "cloudflare": content.ANGLES_HANDBOOK, "surge": content.ANGLES_RECIPES}.get(site.TARGET, content.ANGLES))
+    angle = random.choice({"firebase": content.ANGLES_NOTES, "cloudflare": content.ANGLES_HANDBOOK, "surge": content.ANGLES_RECIPES, "gitbook": content.ANGLES_EXPLAINERS}.get(site.TARGET, content.ANGLES))
     feedback = ""
     best: dict | None = None
     best_score = 1 << 30
@@ -95,9 +95,13 @@ def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
             meta["og_image"] = f"{template.SITE}/{img_rel}"
             uploads.append((img_rel, img_abs))
 
-    body_html = content.markdown_to_html(art["markdown"])
-    page = template.render_guide(meta, body_html)
-    guide_rel = f"guides/{art['slug']}.html"
+    if site.TARGET == "gitbook":
+        page = site.render_md_guide(meta, art, shot=bool(meta.get("figure_html")))
+        guide_rel = f"guides/{art['slug']}.md"
+    else:
+        body_html = content.markdown_to_html(art["markdown"])
+        page = template.render_guide(meta, body_html)
+        guide_rel = f"guides/{art['slug']}.html"
     guide_abs = os.path.join(site.ROOT, guide_rel)
     os.makedirs(os.path.dirname(guide_abs), exist_ok=True)
     with open(guide_abs, "w", encoding="utf-8") as f:
@@ -173,7 +177,7 @@ def main(argv=None) -> int:
 
     if args.dry_run:
         log.info("Dry run: built %d guide(s), skipping deploy", made)
-    elif site.TARGET in ("firebase", "cloudflare", "surge"):
+    elif site.TARGET in ("firebase", "cloudflare", "surge", "gitbook"):
         # these deploy the whole site folder in the workflow step after this script
         log.info("Built %d file(s); %s deploy runs in the next workflow step", len(all_uploads), site.TARGET)
     else:

@@ -61,6 +61,15 @@ ANGLES_RECIPES = [
     "a recipe that starts from a real file or page someone has, and ends with a check that proves it worked",
 ]
 
+# GitBook "Denwix Explainers": concept-first explainers, different from the other four formats.
+ANGLES_EXPLAINERS = [
+    "an explainer: what this thing is, how it works under the hood in plain words, then how to use the tool",
+    "an explainer that answers 'why does this matter' with one real situation, then the practical steps",
+    "an explainer of the key settings or options, what each one changes, and sensible defaults",
+    "an explainer that compares the formats or methods involved, with a short table and a recommendation",
+    "an explainer of the common terms around this task, each in one plain sentence, then a worked example",
+]
+
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
           "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
 

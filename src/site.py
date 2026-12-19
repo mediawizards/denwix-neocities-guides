@@ -46,6 +46,9 @@ def pick_tool(tools: list[dict], history: dict) -> dict:
         order = list(reversed(tools))
     elif TARGET == "surge":
         order = tools[len(tools) // 2:] + tools[:len(tools) // 2]
+    elif TARGET == "gitbook":  # GitBook explainers start three quarters of the way in
+        k = len(tools) * 3 // 4
+        order = tools[k:] + tools[:k]
     else:
         order = tools
     for t in order:
@@ -70,7 +73,7 @@ def guide_texts() -> list[str]:
     for t in TARGETS.values():
         gdir = os.path.join(t["root"], "guides")
         if os.path.isdir(gdir):
-            files += [os.path.join(gdir, n) for n in os.listdir(gdir) if n.endswith(".html")]
+            files += [os.path.join(gdir, n) for n in os.listdir(gdir) if n.endswith((".html", ".md"))]
     for path in files:
         with open(path, encoding="utf-8") as f:
             raw = f.read()
@@ -138,8 +141,44 @@ def list_pages(history: dict) -> list[tuple[str, str, str, str, str, list, int, 
     return out
 
 
+def render_md_guide(meta: dict, art: dict, shot: bool) -> str:
+    """GitBook page: front matter description, H1, lede, optional screenshot, the article markdown."""
+    desc = meta["description"].replace('"', "'")
+    img = (f"\n![The {art['tool_slug'].replace('-', ' ')} tool on Denwix](img/{art['slug']}.webp)\n"
+           if shot else "")
+    return (f'---\ndescription: "{desc}"\n---\n\n# {meta["title"]}\n\n{meta["lede"]}\n{img}\n'
+            f'{art["markdown"].strip()}\n')
+
+
+_MD_FOOTER = ("\n---\n\nTools referenced live at [denwix.com](https://denwix.com/). Follow Denwix on "
+              "[Facebook](https://facebook.com/denwix), [DEV](https://dev.to/denwix), "
+              "[Mastodon](https://mastodon.social/@denwix), [Bluesky](https://bsky.app/profile/denwix.bsky.social), "
+              "[Tumblr](https://denwix.tumblr.com/), [Telegram](https://t.me/mediainfotainment1) and "
+              "[Discord](https://discord.gg/7phNGrStdx).\n")
+
+
+def rebuild_gitbook(history: dict) -> list[str]:
+    """README.md (home) + SUMMARY.md (sidebar grouped by topic) for the GitBook space."""
+    topics, groups = topics_of(history)
+    latest = card_list(history)[:10]
+    lines = ["# Denwix Explainers", "",
+             "Plain-language explainers for everyday web jobs: what a thing is, how it works, and how to "
+             "do it with a free browser tool from [Denwix](https://denwix.com/free-tools/). No sign-up, "
+             "nothing to install.", "", "## Latest explainers", ""]
+    lines += [f"* [{g['title']}](guides/{g['slug']}.md) - {g['card_blurb']}" for g in latest]
+    readme = "\n".join(lines) + "\n" + _MD_FOOTER
+    summ = ["# Table of contents", "", "* [Denwix Explainers](README.md)", ""]
+    for t in topics:
+        summ += [f"## {t['name']}", ""]
+        summ += [f"* [{g['title']}](guides/{g['slug']}.md)" for g in groups[t["slug"]]]
+        summ.append("")
+    return [_write("README.md", readme), _write("SUMMARY.md", "\n".join(summ))]
+
+
 def rebuild_index(history: dict) -> list[str]:
     """Write the home page plus every archive/topic page. Returns their site-relative paths."""
+    if TARGET == "gitbook":
+        return rebuild_gitbook(history)
     topics, _ = topics_of(history)
     allg = card_list(history)
     written = [_write("index.html", template.render_home(allg, topics, len(allg)))]
@@ -150,6 +189,8 @@ def rebuild_index(history: dict) -> list[str]:
 
 
 def rebuild_sitemap(history: dict) -> None:
+    if TARGET == "gitbook":  # GitBook builds its own sitemap
+        return
     slugs = [g["slug"] for g in history.get("guides", [])]
     pages = [template.page_url(b, p).lstrip("/") for b, *_rest, p, _n in list_pages(history)]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
