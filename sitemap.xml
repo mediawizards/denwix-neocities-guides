@@ -2,6 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://denwix.neocities.org/</loc></url>
   <url><loc>https://denwix.neocities.org/about.html</loc></url>
+  <url><loc>https://denwix.neocities.org/archive.html</loc></url>
+  <url><loc>https://denwix.neocities.org/topics/images.html</loc></url>
+  <url><loc>https://denwix.neocities.org/topics/seo.html</loc></url>
+  <url><loc>https://denwix.neocities.org/topics/security.html</loc></url>
+  <url><loc>https://denwix.neocities.org/topics/developer.html</loc></url>
+  <url><loc>https://denwix.neocities.org/topics/text.html</loc></url>
   <url><loc>https://denwix.neocities.org/guides/image-formats.html</loc></url>
   <url><loc>https://denwix.neocities.org/guides/qr-codes.html</loc></url>
   <url><loc>https://denwix.neocities.org/guides/strong-passwords.html</loc></url>
