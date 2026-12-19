@@ -1,4 +1,36 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "image-converter-myths-facts",
+      "title": "Image Converter myths vs facts: what really happens",
+      "card_title": "Image Converter myths",
+      "card_blurb": "Clear up common misconceptions about converting images in the browser.",
+      "tool_slug": "image-converter",
+      "date": "2026-12-19",
+      "origin": "auto"
+    },
+    {
+      "slug": "svg-compressor-lesson",
+      "title": "Step-by-step lesson using an SVG compressor to shrink icons",
+      "card_title": "Learn SVG compressor steps",
+      "card_blurb": "A quick numbered walk‑through that shows what you see after each compression step.",
+      "tool_slug": "svg-compressor",
+      "date": "2026-12-19",
+      "origin": "auto"
+    },
+    {
+      "slug": "ai-image-generator-missing-photo",
+      "title": "How an ai image generator Solved My Missing Photo Problem",
+      "card_title": "Fix missing photos fast",
+      "card_blurb": "Use a free browser tool to generate placeholders in minutes.",
+      "tool_slug": "ai-image-generator",
+      "date": "2026-12-19",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "image-converter",
+    "svg-compressor",
+    "ai-image-generator"
+  ]
 }
