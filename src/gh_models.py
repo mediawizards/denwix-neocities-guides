@@ -47,7 +47,7 @@ class GitHubModels:
     def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int = 4000) -> str:
         token = _token()
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                   "Accept": "application/json"}
+                   "Accept": "application/json", "X-GitHub-Api-Version": "2022-11-28"}
         last_err: Exception | None = None
         for model in self.models:
             body = {
@@ -66,11 +66,15 @@ class GitHubModels:
                     last_err = exc
                     self._backoff(attempt, f"network {exc.__class__.__name__}")
                     continue
+                log.info("GitHub Models HTTP %s model=%s ct=%s len=%s",
+                         r.status_code, model, r.headers.get("content-type"), len(r.text or ""))
                 if r.status_code == 200:
                     try:
                         text = r.json()["choices"][0]["message"]["content"]
                     except (ValueError, KeyError, IndexError) as exc:
-                        raise LLMError(f"Unexpected response shape from {model}: {exc}") from exc
+                        snippet = (r.text or "")[:400]
+                        log.error("200 but unparseable from %s: %s | body=%r", model, exc, snippet)
+                        raise LLMError(f"Unexpected 200 response from {model}: {exc}; body[:400]={snippet!r}") from exc
                     if not text or not text.strip():
                         last_err = LLMError("empty completion")
                         self._backoff(attempt, "empty completion")
