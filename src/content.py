@@ -58,7 +58,8 @@ TITLES ALREADY PUBLISHED (yours must cover a clearly different angle, not a rewo
 
 FOCUS KEYPHRASE: choose a 2-4 word phrase a real person would type into Google for this topic
 (often "{kp}" or very close). Use it naturally in the title, meta description, slug, first paragraph,
-at least one "## " subheading, and a few times in the body. Do not stuff it.
+at least one "## " subheading. Put the EXACT keyphrase in the very first sentence of the intro.
+Use it about 4-6 times total across the whole guide — natural, never stuffed.
 
 LENGTH: 550-850 words in the markdown body.
 

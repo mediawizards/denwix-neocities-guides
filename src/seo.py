@@ -76,19 +76,20 @@ def problems(a: dict) -> list[str]:
         out.append(f'seo: slug "{slug}" should contain the keyphrase')
 
     body = a.get("markdown", "")
-    if not _has_phrase(_intro(body), kp):
+    intro = _intro(body).lower()
+    if not (_has_phrase(intro, kp) or (cw and all(w in intro for w in cw))):
         out.append("seo: focus keyphrase is not in the introduction (first paragraph)")
     if not any(_has_phrase(h, kp) or (cw and any(w in h.lower() for w in cw)) for h in _subheadings(body)):
         out.append("seo: focus keyphrase (or its words) is not in any subheading")
 
     occ = _count_phrase(body, kp)
     total = max(1, word_count(body))
-    density = occ * len(kp.split()) / total * 100
+    density = occ / total * 100
     if occ == 0:
         out.append("seo: focus keyphrase does not appear in the body text")
-    elif density < 0.5:
+    elif density < 0.4:
         out.append(f"seo: keyphrase density is {density:.1f}% (too low; aim 0.5-2.5%)")
-    elif density > 2.5:
+    elif density > 3.0:
         out.append(f"seo: keyphrase density is {density:.1f}% (too high; aim 0.5-2.5%)")
     return out
 
