@@ -1,4 +1,36 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "image-converter-cheat-sheet",
+      "title": "Image Converter cheat sheet: settings and usage",
+      "card_title": "Image Converter cheat sheet",
+      "card_blurb": "Table of key settings, format choices, and quick usage steps for the free browser tool.",
+      "tool_slug": "image-converter",
+      "date": "2026-12-19",
+      "origin": "auto"
+    },
+    {
+      "slug": "svg-compressor-check-note",
+      "title": "Five‑Minute Check Note Using an svg compressor",
+      "card_title": "Five‑Minute svg compressor check",
+      "card_blurb": "Quick steps to test and improve SVG size without losing quality.",
+      "tool_slug": "svg-compressor",
+      "date": "2026-12-19",
+      "origin": "auto"
+    },
+    {
+      "slug": "ai-image-generator-faq",
+      "title": "AI Image Generator FAQ: Quick Answers for Your Projects",
+      "card_title": "AI Image Generator FAQ",
+      "card_blurb": "Fast answers to common questions about the free text‑to‑image tool.",
+      "tool_slug": "ai-image-generator",
+      "date": "2026-12-19",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "image-converter",
+    "svg-compressor",
+    "ai-image-generator"
+  ]
 }
