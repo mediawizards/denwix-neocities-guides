@@ -66,9 +66,7 @@ jobs:
             if [ -z "$PASSWORD" ]; then echo "::error::Set secret SURGE_TOKEN or SURGE_PASSWORD"; exit 1; fi
             # surge API: POST /token with basic auth returns {"email":..,"token":..}
             resp=$(curl -sS -X POST -u "$LOGIN:$PASSWORD" https://surge.surge.sh/token) || true
-            TOKEN=$(printf '%s' "$resp" | python3 -c 'import sys,json
-try: print(json.load(sys.stdin).get("token",""))
-except Exception: print("")')
+            TOKEN=$(printf '%s' "$resp" | python3 -c 'import sys,json; d=sys.stdin.read(); print(json.loads(d).get("token","") if d.strip().startswith("{") else "")')
             if [ -z "$TOKEN" ]; then echo "::error::Could not get a surge token (check SURGE_LOGIN / SURGE_PASSWORD)"; exit 1; fi
           fi
           echo "::add-mask::$TOKEN"
