@@ -22,6 +22,10 @@ on:
         description: "Skip the tool screenshot"
         type: boolean
         default: false
+      rebuild_only:
+        description: "No new note, just rebuild + deploy home/archive/topic pages"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -59,9 +63,11 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           COUNT: ${{ inputs.count || '1' }}
           NOSHOT: ${{ inputs.no_shot && 'true' || 'false' }}
+          REBUILD: ${{ inputs.rebuild_only && 'true' || 'false' }}
         run: |
           args="--count ${COUNT:-1}"
           if [ "$NOSHOT" = "true" ]; then args="$args --no-shot"; fi
+          if [ "$REBUILD" = "true" ]; then args="$args --rebuild-only"; fi
           python -m src.main $args
 
       - name: Deploy to Firebase Hosting

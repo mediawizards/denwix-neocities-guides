@@ -169,16 +169,99 @@ def render_guide(meta: dict, body_html: str) -> str:
     return _page(meta["title"], meta["description"], canonical, inner, head_extra)
 
 
-def render_home(guides: list[dict]) -> str:
-    cards = []
+HOME_LATEST = 10   # newest cards on the home page; the rest live on archive + topic pages
+PER_PAGE = 20      # cards per archive / topic page
+
+
+def _cards(guides: list[dict]) -> str:
+    out = []
     for g in guides:
-        cards.append(
+        out.append(
             f"""    <a class="card" href="/guides/{g['slug']}.html">
       <h3>{html.escape(g['card_title'])}</h3>
       <p>{html.escape(g['card_blurb'])}</p>
     </a>"""
         )
-    cards_html = "\n".join(cards)
+    return "\n".join(out)
+
+
+def _topics_html(topics: list[dict]) -> str:
+    if not topics:
+        return ""
+    chips = "\n".join(
+        f'    <a class="chip" href="/topics/{t["slug"]}.html">{html.escape(t["name"])} <span>{t["count"]}</span></a>'
+        for t in topics)
+    return f'  <nav class="chips" aria-label="Topics">\n{chips}\n  </nav>'
+
+
+def page_url(base: str, page: int) -> str:
+    return f"/{base}.html" if page == 1 else f"/{base}-{page}.html"
+
+
+def _pager(base: str, page: int, pages: int) -> str:
+    if pages <= 1:
+        return ""
+    parts = []
+    if page > 1:
+        parts.append(f'<a href="{page_url(base, page - 1)}" rel="prev">&larr; Newer</a>')
+    # windowed: first, last and two either side of the current page, gaps shown as an ellipsis
+    show = sorted({1, pages, *range(max(1, page - 2), min(pages, page + 2) + 1)})
+    prev_p = 0
+    for p in show:
+        if p - prev_p > 1:
+            parts.append('<span class="gap" aria-hidden="true">&hellip;</span>')
+        prev_p = p
+        if p == page:
+            parts.append(f'<span aria-current="page">{p}</span>')
+        else:
+            parts.append(f'<a href="{page_url(base, p)}">{p}</a>')
+    if page < pages:
+        parts.append(f'<a href="{page_url(base, page + 1)}" rel="next">Older &rarr;</a>')
+    return '  <nav class="pager" aria-label="Pages">' + "".join(parts) + "</nav>"
+
+
+def render_list(base: str, kicker: str, heading: str, lede: str, description: str,
+                guides: list[dict], page: int, pages: int, topics: list[dict]) -> str:
+    """An archive or topic listing page (one page of cards + pager + topic chips)."""
+    sec = T["section"].lower()
+    title = heading + (f" \u2014 page {page}" if page > 1 else "") + f" | {BRAND}"
+    canonical = f"{SITE}{page_url(base, page)}"
+    body = f"""  <span class="kicker">{html.escape(kicker)}</span>
+  <h1>{html.escape(heading)}{f' <small>page {page}</small>' if page > 1 else ''}</h1>
+  <p class="lede">{html.escape(lede)}</p>
+
+  <div class="cards">
+{_cards(guides)}
+  </div>
+
+{_pager(base, page, pages)}
+
+  <h2 class="topics-h">Browse by topic</h2>
+{_topics_html(topics)}
+
+  <p class="all-link"><a href="/archive.html">All {sec}</a> &middot; <a href="/">Home</a></p>"""
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": title,
+        "description": description,
+        "url": canonical,
+        "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "name": BRAND, "url": f"{SITE}/"},
+        "publisher": ORG,
+    }
+    head_extra = _head_extra(title, description, canonical, "website", None, schema)
+    return _page(title, description, canonical, body, head_extra)
+
+
+def render_home(guides: list[dict], topics: list[dict] | None = None, total: int | None = None) -> str:
+    total = len(guides) if total is None else total
+    sec = T["section"].lower()
+    cards_html = _cards(guides[:HOME_LATEST])
+    more = (f'\n  <p class="all-link"><a href="/archive.html">See all {total} {sec} &rarr;</a></p>'
+            if total > HOME_LATEST else "")
+    topics_block = (f'\n\n  <h2 class="topics-h">Browse by topic</h2>\n{_topics_html(topics)}'
+                    if topics else "")
     if TARGET == "firebase":
         body = f"""  <span class="kicker">Quick fixes</span>
   <h1>Short notes for the web jobs that keep going wrong</h1>
@@ -188,7 +271,7 @@ def render_home(guides: list[dict]) -> str:
 
   <div class="cards">
 {cards_html}
-  </div>
+  </div>{more}{topics_block}
 
   <div class="tip">
     <strong>One habit worth keeping:</strong> change one thing at a time, then test. When two fixes go in together, you never learn which one helped.
@@ -205,7 +288,7 @@ def render_home(guides: list[dict]) -> str:
 
   <div class="cards">
 {cards_html}
-  </div>
+  </div>{more}{topics_block}
 
   <div class="tip">
     <strong>Quick one to start:</strong> before you publish any page, open it on your phone first. Most layout and font-size problems show up there long before anyone tells you about them.
@@ -226,8 +309,9 @@ def render_home(guides: list[dict]) -> str:
     return _page(title, description, f"{SITE}/", body, head_extra)
 
 
-def render_sitemap(slugs: list[str]) -> str:
-    urls = [f"{SITE}/", f"{SITE}/about.html"] + [f"{SITE}/guides/{s}.html" for s in slugs]
+def render_sitemap(slugs: list[str], list_pages: list[str] | None = None) -> str:
+    urls = ([f"{SITE}/", f"{SITE}/about.html"] + [f"{SITE}/{p}" for p in (list_pages or [])]
+            + [f"{SITE}/guides/{s}.html" for s in slugs])
     lines = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

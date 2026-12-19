@@ -77,16 +77,74 @@ def card_list(history: dict) -> list[dict]:
     return list(reversed(history.get("guides", [])))
 
 
-def rebuild_index(history: dict) -> None:
-    html = template.render_home(card_list(history))
-    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(html)
+def _topic_slug(name: str) -> str:
+    return re.sub(r"-{2,}", "-", re.sub(r"[^a-z0-9]+", "-", name.lower())).strip("-") or "other"
+
+
+def topics_of(history: dict) -> tuple[list[dict], dict]:
+    """Group guides by their tool's category. Returns (topic list sorted by size, slug -> guides newest first)."""
+    cat = {t["slug"]: t.get("category") or "Other" for t in load_tools()}
+    groups: dict = {}
+    names: dict = {}
+    for g in card_list(history):
+        name = cat.get(g.get("tool_slug"), "Other")
+        ts = _topic_slug(name)
+        names[ts] = name
+        groups.setdefault(ts, []).append(g)
+    topics = [{"slug": ts, "name": names[ts], "count": len(v)} for ts, v in groups.items()]
+    topics.sort(key=lambda t: (-t["count"], t["name"]))
+    return topics, groups
+
+
+def _write(rel: str, text: str) -> str:
+    path = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return rel
+
+
+def list_pages(history: dict) -> list[tuple[str, str, str, str, str, list, int, int]]:
+    """Every archive/topic listing page: (base, kicker, heading, lede, description, cards, page, pages)."""
+    sec = template.T["section"].lower()
+    brand = template.BRAND
+    allg = card_list(history)
+    topics, groups = topics_of(history)
+    out = []
+
+    def paged(base, kicker, heading, lede, desc, guides):
+        per = template.PER_PAGE
+        pages = max(1, -(-len(guides) // per))
+        for p in range(1, pages + 1):
+            out.append((base, kicker, heading, lede, desc, guides[(p - 1) * per:p * per], p, pages))
+
+    paged("archive", "Archive", f"All {sec}",
+          f"Every {sec[:-1]} on {brand}, newest first.",
+          f"The full list of {len(allg)} {sec} on {brand}, newest first, with short summaries.", allg)
+    for t in topics:
+        paged(f"topics/{t['slug']}", "Topic", f"{t['name']} {sec}",
+              f"{t['count']} {sec} about {t['name'].lower()} tools and tasks, newest first.",
+              f"{t['name']} {sec} on {brand}: {t['count']} short, practical {sec} about "
+              f"{t['name'].lower()} tasks, newest first.", groups[t["slug"]])
+    return out
+
+
+def rebuild_index(history: dict) -> list[str]:
+    """Write the home page plus every archive/topic page. Returns their site-relative paths."""
+    topics, _ = topics_of(history)
+    allg = card_list(history)
+    written = [_write("index.html", template.render_home(allg, topics, len(allg)))]
+    for base, kicker, heading, lede, desc, cards, page, pages in list_pages(history):
+        html = template.render_list(base, kicker, heading, lede, desc, cards, page, pages, topics)
+        written.append(_write(template.page_url(base, page).lstrip("/"), html))
+    return written
 
 
 def rebuild_sitemap(history: dict) -> None:
     slugs = [g["slug"] for g in history.get("guides", [])]
+    pages = [template.page_url(b, p).lstrip("/") for b, *_rest, p, _n in list_pages(history)]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write(template.render_sitemap(slugs))
+        f.write(template.render_sitemap(slugs, pages))
 
 
 def all_site_files() -> list[tuple[str, str]]:
@@ -96,6 +154,11 @@ def all_site_files() -> list[tuple[str, str]]:
     for name in sorted(os.listdir(ROOT)):
         if name.endswith((".html", ".css", ".xml", ".txt")):
             out.append((name, os.path.join(ROOT, name)))
+    tdir = os.path.join(ROOT, "topics")
+    if os.path.isdir(tdir):
+        for name in sorted(os.listdir(tdir)):
+            if name.endswith(".html"):
+                out.append((f"topics/{name}", os.path.join(tdir, name)))
     if os.path.isdir(GUIDES_DIR):
         for name in sorted(os.listdir(GUIDES_DIR)):
             if name.endswith(".html"):

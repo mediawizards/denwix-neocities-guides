@@ -124,6 +124,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-shot", action="store_true")
     ap.add_argument("--full-deploy", action="store_true",
                     help="re-upload every site file (one-off refresh of hand-edited pages)")
+    ap.add_argument("--rebuild-only", action="store_true",
+                    help="no new guide: just rebuild home/archive/topic pages + sitemap and deploy them")
     args = ap.parse_args(argv)
 
     history = site.load_history()
@@ -135,7 +137,7 @@ def main(argv=None) -> int:
     all_uploads: list[tuple[str, str]] = []
     made = 0
 
-    for _ in range(max(1, args.count)):
+    for _ in range(0 if args.rebuild_only else max(1, args.count)):
         tool = site.pick_tool(tools, history)
         log.info("Writing a guide about: %s", tool["name"])
         try:
@@ -155,14 +157,13 @@ def main(argv=None) -> int:
         made += 1
         log.info("Built guide: %s (%s)", result["title"], result["slug"])
 
-    if made == 0:
+    if made == 0 and not args.rebuild_only:
         log.error("No guide produced this run")
         return 1
 
-    site.rebuild_index(history)
+    listing = site.rebuild_index(history)  # home + archive + topic pages
     site.rebuild_sitemap(history)
-    all_uploads += [("index.html", os.path.join(site.ROOT, "index.html")),
-                    ("sitemap.xml", os.path.join(site.ROOT, "sitemap.xml"))]
+    all_uploads += [(rel, os.path.join(site.ROOT, rel)) for rel in listing + ["sitemap.xml"]]
 
     if args.full_deploy:
         extra = site.all_site_files()
