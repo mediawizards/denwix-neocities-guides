@@ -3,8 +3,10 @@
   "name": "denwix-handbook",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "main": "./worker.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "none"
   }
