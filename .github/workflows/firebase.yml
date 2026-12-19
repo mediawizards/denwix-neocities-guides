@@ -8,6 +8,8 @@ on:
   schedule:
     # 09:30 UTC = 14:30 Asia/Karachi, three hours after the Neocities run.
     - cron: "30 9 * * *"
+    # self-repair retry: same job again later; it does nothing if today\'s post already exists
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       count:
@@ -29,6 +31,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: daily-guides   # same group as daily.yml so the two commit-backs never race
@@ -59,8 +62,14 @@ jobs:
           if [ "${{ inputs.no_shot }}" != "true" ]; then python -m playwright install --with-deps chromium; fi
 
       - name: Generate
+        id: gen
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # backup AI providers (used only if Groq fails; a missing secret is skipped)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           COUNT: ${{ inputs.count || '1' }}
           NOSHOT: ${{ inputs.no_shot && 'true' || 'false' }}
           REBUILD: ${{ inputs.rebuild_only && 'true' || 'false' }}
@@ -68,10 +77,11 @@ jobs:
           args="--count ${COUNT:-1}"
           if [ "$NOSHOT" = "true" ]; then args="$args --no-shot"; fi
           if [ "$REBUILD" = "true" ]; then args="$args --rebuild-only"; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then args="$args --skip-if-done-today"; fi
           python -m src.main $args
 
       - name: Deploy to Firebase Hosting
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.gen.outputs.skipped != 'true' }}
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         working-directory: firebase-site
@@ -86,7 +96,7 @@ jobs:
           rm -f "$RUNNER_TEMP/sa.json"
 
       - name: Commit generated content
-        if: ${{ success() && !inputs.dry_run }}
+        if: ${{ success() && !inputs.dry_run && steps.gen.outputs.skipped != 'true' }}
         run: |
           git config user.name "denwix-guides-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -103,3 +113,20 @@ jobs:
             sleep $((i * 5))
           done
           echo "Push failed" >&2; exit 1
+
+      - name: Check the new post is live
+        id: live
+        if: ${{ success() && !inputs.dry_run && !inputs.rebuild_only && steps.gen.outputs.skipped != 'true' }}
+        run: python -m src.health live
+
+      - name: Alert owner (GitHub issue)
+        if: ${{ failure() && (steps.live.outcome == 'failure' || github.event.schedule == '0 15 * * *') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.health alert-open "Aaj ka post publish nahi hua (main run + retry dono fail), ya naya post live site par nahi mila."
+
+      - name: Clear alert
+        if: ${{ success() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.health alert-close

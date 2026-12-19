@@ -15,7 +15,7 @@ import random
 import sys
 
 from . import content, deploy, readability_check, seo, site, template
-from .gh_models import GroqLLM, LLMError
+from .gh_models import ChainLLM, LLMError, make_llm
 from .screenshot import capture
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -34,7 +34,7 @@ def unique_slug(slug: str, taken: set) -> str:
     return f"{slug}-{i}"
 
 
-def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
+def generate_one(llm: ChainLLM, tool: dict, history: dict) -> dict | None:
     avoid = [g["title"] for g in history["guides"]]
     existing = site.guide_texts()
     angle = random.choice({"firebase": content.ANGLES_NOTES, "cloudflare": content.ANGLES_HANDBOOK, "surge": content.ANGLES_RECIPES, "gitbook": content.ANGLES_EXPLAINERS}.get(site.TARGET, content.ANGLES))
@@ -45,7 +45,13 @@ def generate_one(llm: GroqLLM, tool: dict, history: dict) -> dict | None:
         try:
             raw = llm.complete(content.SYSTEM, content.build_prompt(tool, angle, avoid, feedback))
             art = content.normalize(content.parse_json(raw), tool)
-        except (LLMError, ValueError) as exc:
+        except LLMError as exc:
+            if "Every AI provider failed" in str(exc):
+                raise  # nothing answers right now: stop, the workflow's later retry run tries again
+            feedback = f"your last reply was not valid JSON ({str(exc)[:80]}); return ONE valid JSON object"
+            log.warning("Draft %d parse problem: %s", attempt, exc)
+            continue
+        except ValueError as exc:
             feedback = f"your last reply was not valid JSON ({str(exc)[:80]}); return ONE valid JSON object"
             log.warning("Draft %d parse problem: %s", attempt, exc)
             continue
@@ -130,14 +136,23 @@ def main(argv=None) -> int:
                     help="re-upload every site file (one-off refresh of hand-edited pages)")
     ap.add_argument("--rebuild-only", action="store_true",
                     help="no new guide: just rebuild home/archive/topic pages + sitemap and deploy them")
+    ap.add_argument("--skip-if-done-today", action="store_true",
+                    help="scheduled retry runs: do nothing if today's post already exists")
     args = ap.parse_args(argv)
 
     history = site.load_history()
+    today = dt.date.today().isoformat()
+    if args.skip_if_done_today and any(g.get("date") == today for g in history["guides"]):
+        log.info("Today's post already exists; retry run has nothing to do")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                out.write("skipped=true\n")
+        return 0
     tools = site.load_tools()
     # heartbeat: a daily file change keeps the scheduled workflow from auto-disabling after inactivity
     with open(os.path.join(site.ROOT, "data", "last_run.txt"), "w", encoding="utf-8") as _hb:
         _hb.write(dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + " run started\n")
-    llm = GroqLLM()
+    llm = make_llm()
     all_uploads: list[tuple[str, str]] = []
     made = 0
 

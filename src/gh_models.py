@@ -147,3 +147,112 @@ class GroqLLM:
             else min(45, 5 * 2 ** (attempt - 1))
         log.warning("Groq retry %d (%s) in %ds", attempt, why, pause)
         self.sleep(pause)
+
+
+# ---------------------------------------------------------------------------
+# Self-repair across providers: if Groq is down, out of quota or the key is dead, the run falls through
+# to other free OpenAI-compatible APIs whose secrets are present. Missing secrets are simply skipped.
+FALLBACKS = [
+    # (name, endpoint or callable(env)->endpoint, key env names, models)
+    ("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+     ("GEMINI_API_KEY", "GEMINI_API_KEYS"), ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]),
+    ("cloudflare", lambda: (f"https://api.cloudflare.com/client/v4/accounts/{os.environ.get('CLOUDFLARE_ACCOUNT_ID', '').strip()}"
+                            "/ai/v1/chat/completions") if os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip() else "",
+     ("CLOUDFLARE_API_TOKEN",), ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]),
+    ("openrouter", "https://openrouter.ai/api/v1/chat/completions",
+     ("OPENROUTER_API_KEY",), ["openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free"]),
+]
+
+
+class OpenAICompatLLM:
+    """One fallback provider. A comma/newline separated key list rotates key by key."""
+
+    def __init__(self, name: str, endpoint: str, keys: list[str], models: list[str],
+                 temperature: float = 0.8, session: requests.Session | None = None):
+        self.name, self.endpoint, self.keys, self.models = name, endpoint, keys, models
+        self.temperature = temperature
+        self.session = session or requests.Session()
+        self.last_model: str | None = None
+
+    def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int | None = None) -> str:
+        last = ""
+        for key in self.keys:
+            for model in self.models:
+                body = {"model": model, "temperature": self.temperature, "max_tokens": max_tokens or 8000,
+                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+                if json_mode and self.name != "cloudflare":
+                    body["response_format"] = {"type": "json_object"}
+                for attempt in range(2):
+                    try:
+                        r = self.session.post(self.endpoint, json=body, timeout=120,
+                                              headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+                    except requests.RequestException as exc:
+                        last = f"{self.name} network {exc.__class__.__name__}"
+                        time.sleep(5)
+                        continue
+                    log.info("%s HTTP %s model=%s", self.name, r.status_code, model)
+                    if r.status_code == 200:
+                        try:
+                            text = r.json()["choices"][0]["message"]["content"]
+                        except (ValueError, KeyError, IndexError, TypeError):
+                            text = ""
+                        if text and text.strip():
+                            self.last_model = f"{self.name}:{model}"
+                            return text
+                        last = f"{self.name} {model} empty"
+                        break
+                    last = f"{self.name} {model} {r.status_code}: {r.text[:160]}"
+                    if r.status_code in (401, 403):
+                        break  # this key is dead: next model won't help much, but cheap to try
+                    if r.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                        time.sleep(10)
+                        continue
+                    break
+        raise LLMError(f"{self.name} failed. Last: {last}")
+
+
+def _keys(names) -> list[str]:
+    out = []
+    for n in names:
+        out += [k.strip() for k in re.split(r"[,\s]+", os.environ.get(n, "")) if k.strip()]
+    return list(dict.fromkeys(out))
+
+
+class ChainLLM:
+    """Groq first (with its own model self-repair), then every configured fallback provider.
+    Once a provider answers, it is tried first for the rest of the run."""
+
+    def __init__(self, providers: list):
+        self.providers = providers
+        self.last_model: str | None = None
+
+    def complete(self, system: str, prompt: str, json_mode: bool = True, max_tokens: int | None = None) -> str:
+        errors = []
+        for p in list(self.providers):
+            try:
+                text = p.complete(system, prompt, json_mode=json_mode, max_tokens=max_tokens)
+            except LLMError as exc:
+                errors.append(str(exc)[:200])
+                log.warning("Provider failed, trying the next one: %s", str(exc)[:200])
+                continue
+            self.last_model = getattr(p, "last_model", None)
+            if self.providers[0] is not p:
+                self.providers.remove(p)
+                self.providers.insert(0, p)
+            return text
+        raise LLMError("Every AI provider failed: " + " | ".join(errors))
+
+
+def make_llm() -> ChainLLM:
+    providers: list = []
+    if _keys(("GROQ_API_KEY", "GROQ_TOKEN")):
+        providers.append(GroqLLM())
+    for name, endpoint, key_names, models in FALLBACKS:
+        ep = endpoint() if callable(endpoint) else endpoint
+        keys = _keys(key_names)
+        if ep and keys:
+            providers.append(OpenAICompatLLM(name, ep, keys, models))
+    if not providers:
+        raise LLMError("No AI key configured (GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / Cloudflare)")
+    log.info("AI providers in order: %s", [getattr(p, "name", "groq") for p in providers])
+    return ChainLLM(providers)
