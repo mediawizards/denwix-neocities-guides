@@ -98,6 +98,15 @@
       "tool_slug": "keyword-density-checker",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "common-xml-sitemap-generator-mistakes",
+      "title": "Common xml sitemap generator mistakes and how to avoid them",
+      "card_title": "Avoid xml sitemap generator errors",
+      "card_blurb": "Quick fixes for the most common xml sitemap generator mistakes that hurt indexing.",
+      "tool_slug": "xml-sitemap-generator",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -111,6 +120,7 @@
     "ai-image-generator",
     "hash-generator",
     "seo-checker",
-    "keyword-density-checker"
+    "keyword-density-checker",
+    "xml-sitemap-generator"
   ]
 }
