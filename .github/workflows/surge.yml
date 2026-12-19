@@ -1,0 +1,122 @@
+name: Daily Denwix Recipes (Surge)
+
+# Fourth site: https://denwix.surge.sh — "task recipe" format, own history and look (surge-site/).
+# Shares data/tools.json and GROQ_API_KEY. Needs secrets SURGE_LOGIN (account email) and either
+# SURGE_TOKEN or SURGE_PASSWORD. With only the password, a token is fetched from the surge API
+# inside the run (never printed), so nothing has to run on a PC.
+
+on:
+  schedule:
+    # 15:30 UTC = 20:30 Asia/Karachi, three hours after the Cloudflare run.
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many recipes this run"
+        type: string
+        default: "1"
+      dry_run:
+        description: "Build but do not deploy to Surge"
+        type: boolean
+        default: false
+      no_shot:
+        description: "Skip the tool screenshot"
+        type: boolean
+        default: false
+      rebuild_only:
+        description: "No new recipe, just rebuild + deploy home/archive/topic pages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-guides   # same group as the other site workflows so commit-backs never race
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE_TARGET: surge
+      SURGE_DOMAIN: denwix.surge.sh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Surge credentials
+        if: ${{ !inputs.dry_run }}
+        env:
+          LOGIN: ${{ secrets.SURGE_LOGIN }}
+          TOKEN: ${{ secrets.SURGE_TOKEN }}
+          PASSWORD: ${{ secrets.SURGE_PASSWORD }}
+        run: |
+          if [ -z "$LOGIN" ]; then echo "::error::Secret SURGE_LOGIN is not set"; exit 1; fi
+          if [ -z "$TOKEN" ]; then
+            if [ -z "$PASSWORD" ]; then echo "::error::Set secret SURGE_TOKEN or SURGE_PASSWORD"; exit 1; fi
+            # surge API: POST /token with basic auth returns {"email":..,"token":..}
+            resp=$(curl -sS -X POST -u "$LOGIN:$PASSWORD" https://surge.surge.sh/token) || true
+            TOKEN=$(printf '%s' "$resp" | python3 -c 'import sys,json
+try: print(json.load(sys.stdin).get("token",""))
+except Exception: print("")')
+            if [ -z "$TOKEN" ]; then echo "::error::Could not get a surge token (check SURGE_LOGIN / SURGE_PASSWORD)"; exit 1; fi
+          fi
+          echo "::add-mask::$TOKEN"
+          echo "SURGE_LOGIN=$LOGIN" >> "$GITHUB_ENV"
+          echo "SURGE_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ "${{ inputs.no_shot }}" != "true" ]; then python -m playwright install --with-deps chromium; fi
+
+      - name: Generate
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          COUNT: ${{ inputs.count || '1' }}
+          NOSHOT: ${{ inputs.no_shot && 'true' || 'false' }}
+          REBUILD: ${{ inputs.rebuild_only && 'true' || 'false' }}
+        run: |
+          args="--count ${COUNT:-1}"
+          if [ "$NOSHOT" = "true" ]; then args="$args --no-shot"; fi
+          if [ "$REBUILD" = "true" ]; then args="$args --rebuild-only"; fi
+          python -m src.main $args
+
+      - name: Deploy to Surge
+        if: ${{ !inputs.dry_run }}
+        working-directory: surge-site
+        run: |
+          rm -rf dist && mkdir dist
+          # public files only: no data/, no dotfiles
+          rsync -a --exclude data --exclude dist --exclude '.*' ./ dist/
+          npx -y surge@latest ./dist "$SURGE_DOMAIN"
+
+      - name: Commit generated content
+        if: ${{ success() && !inputs.dry_run }}
+        run: |
+          git config user.name "denwix-guides-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add surge-site
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "New Surge recipe ${{ github.run_id }} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -X ours origin "${GITHUB_REF_NAME}" && \
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "Push failed" >&2; exit 1

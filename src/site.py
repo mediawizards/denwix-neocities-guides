@@ -41,7 +41,13 @@ def pick_tool(tools: list[dict], history: dict) -> dict:
     used = history.get("used_tool_slugs", [])
     by_slug = {t["slug"]: t for t in tools}
     # the Cloudflare handbook walks the list from the end, so on any day the three sites cover different tools
-    order = list(reversed(tools)) if TARGET == "cloudflare" else tools
+    # and the Surge recipes start from the middle of the list
+    if TARGET == "cloudflare":
+        order = list(reversed(tools))
+    elif TARGET == "surge":
+        order = tools[len(tools) // 2:] + tools[:len(tools) // 2]
+    else:
+        order = tools
     for t in order:
         if t["slug"] not in used:
             return t

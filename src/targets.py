@@ -1,4 +1,4 @@
-"""Which site this run builds. SITE_TARGET=neocities (default) or firebase.
+"""Which site this run builds. SITE_TARGET=neocities (default), firebase, cloudflare or surge.
 Both share data/tools.json and the Groq key; each has its own pages, history and look."""
 from __future__ import annotations
 
@@ -34,6 +34,16 @@ TARGETS = {
         "host": "Cloudflare",
         "section": "Lessons",
         "back": "&larr; Back to all lessons",
+    },
+    # surge.sh static hosting: denwix.surge.sh (CNAME file in surge-site/), deployed with the surge CLI
+    "surge": {
+        "root": os.path.join(REPO, "surge-site"),
+        "site": "https://denwix.surge.sh",
+        "brand": "Denwix Recipes",
+        "brand_a": "Denwix", "brand_b": "Recipes",
+        "host": "Surge",
+        "section": "Recipes",
+        "back": "&larr; Back to all recipes",
     },
 }
 

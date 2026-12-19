@@ -52,6 +52,15 @@ ANGLES_HANDBOOK = [
     "a lesson written as numbered steps, saying what you should see after each step",
 ]
 
+# surge.sh "Denwix Recipes": task-recipe format (what you need, steps, expected result), unlike the other three.
+ANGLES_RECIPES = [
+    "a task recipe: a short 'what you need' list, numbered steps, then what the finished result looks like",
+    "a recipe with variations: the basic method first, then two tweaks for different situations",
+    "a recipe that warns where it usually goes wrong at each step and how to rescue it",
+    "a quick recipe for a busy person: the fastest route first, then optional extra polish",
+    "a recipe that starts from a real file or page someone has, and ends with a check that proves it worked",
+]
+
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
           "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
 

@@ -55,3 +55,11 @@ history, its own stylesheet (dark indigo header, serif headings, numbered lesson
 format (`content.ANGLES_HANDBOOK`). Deployed as Workers Static Assets with `wrangler deploy`
 (`cloudflare-site/wrangler.jsonc`), secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`.
 The token has Workers edit but not Pages, hence workers.dev rather than pages.dev.
+
+## Fourth site: Denwix Recipes on Surge (https://denwix.surge.sh)
+
+`.github/workflows/surge.yml` with `SITE_TARGET=surge`: pages in `surge-site/`, own history, a teal
+stylesheet and a "task recipe" format (`content.ANGLES_RECIPES`); tools are picked starting from the
+middle of `tools.json`. Deployed with `npx surge ./dist denwix.surge.sh`. Secrets: `SURGE_LOGIN`
+(account email) plus `SURGE_TOKEN`, or `SURGE_PASSWORD` instead, in which case the run gets a token from
+`https://surge.surge.sh/token` and masks it.
