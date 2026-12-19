@@ -40,7 +40,9 @@ def pick_tool(tools: list[dict], history: dict) -> dict:
     """Least-recently-used rotation: an unused tool first, else the one used longest ago."""
     used = history.get("used_tool_slugs", [])
     by_slug = {t["slug"]: t for t in tools}
-    for t in tools:
+    # the Cloudflare handbook walks the list from the end, so on any day the three sites cover different tools
+    order = list(reversed(tools)) if TARGET == "cloudflare" else tools
+    for t in order:
         if t["slug"] not in used:
             return t
     # all used at least once: pick the earliest in the used list that still exists
