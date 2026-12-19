@@ -1,4 +1,16 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "svg-to-png-converter-browser",
+      "title": "How to Use the Free SVG to PNG Converter in Your Browser",
+      "card_title": "Free SVG to PNG Converter",
+      "card_blurb": "Convert SVG files to PNG in any size, keep transparency, all in-browser.",
+      "tool_slug": "svg-to-png-converter",
+      "date": "2026-12-19",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "svg-to-png-converter"
+  ]
 }
