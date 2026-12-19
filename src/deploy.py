@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 
 import requests
 
@@ -23,7 +24,19 @@ def api_key() -> str:
     return k
 
 
-def upload(files: list[tuple[str, str]], key: str | None = None) -> dict:
+def upload(files: list[tuple[str, str]], key: str | None = None, tries: int = 4) -> dict:
+    """Upload with retries: Neocities sometimes times out on connect, which used to fail the whole run."""
+    for i in range(1, tries + 1):
+        try:
+            return _upload_once(files, key)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            if i == tries:
+                raise
+            log.warning("Neocities upload attempt %d failed (%s); retrying in %ds", i, exc.__class__.__name__, 30 * i)
+            time.sleep(30 * i)
+
+
+def _upload_once(files: list[tuple[str, str]], key: str | None = None) -> dict:
     """files: list of (dest_path_on_site, local_absolute_path). dest_path may include folders."""
     key = key or api_key()
     opened = []
