@@ -1,0 +1,62 @@
+name: Monthly article links email
+
+# Last day of every month: emails every article link the automations made that month
+# (5 static sites here + dev.to/whiz/ZyVOP/Telegraph/Mastodon/GitHub Pages from denwix-content-automation
+# + denwix.com blog posts), with a CSV of all links ever made. Sent from admin@denwix.com (secret SMTP_PASS).
+
+on:
+  schedule:
+    # 17:00 UTC = 22:00 PKT on days 28-31; the script sends only on the month's last day.
+    - cron: "0 17 28-31 * *"
+    # retry 2 hours later in case the first run failed (skips if already sent this month)
+    - cron: "0 19 28-31 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send now even if today is not the last day"
+        type: boolean
+        default: true
+      month:
+        description: "YYYY-MM (empty = current month)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-guides
+  cancel-in-progress: false
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: mediawizards/denwix-content-automation
+          path: content
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send report
+        env:
+          SMTP_USER: admin@denwix.com
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: |
+          MONTH="${{ inputs.month }}"; [ -z "$MONTH" ] && MONTH=$(date -u +%Y-%m)
+          MARK=data/monthly-links-sent.txt
+          if [ "${{ github.event_name }}" = "schedule" ] && grep -qx "$MONTH" "$MARK" 2>/dev/null; then
+            echo "Already sent for $MONTH"; exit 0
+          fi
+          ARGS="--month $MONTH"
+          [ "${{ inputs.force }}" = "true" ] && ARGS="$ARGS --force"
+          python tools/monthly_links.py $ARGS | tee out.txt
+          if grep -q "^Sent to" out.txt && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "$MONTH" >> "$MARK"
+            git config user.name denwix-bot; git config user.email denwix-bot@users.noreply.github.com
+            git add "$MARK"; git commit -m "monthly links sent $MONTH"
+            for i in 1 2 3 4 5 6; do git pull --rebase -X theirs -q && git push -q && break; sleep 5; done
+          fi
