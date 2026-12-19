@@ -122,10 +122,11 @@ def list_pages(history: dict) -> list[tuple[str, str, str, str, str, list, int, 
           f"Every {sec[:-1]} on {brand}, newest first.",
           f"The full list of {len(allg)} {sec} on {brand}, newest first, with short summaries.", allg)
     for t in topics:
+        low = t["name"] if t["name"].isupper() else t["name"].lower()  # keep "SEO", lower "Images"
         paged(f"topics/{t['slug']}", "Topic", f"{t['name']} {sec}",
-              f"{t['count']} {sec} about {t['name'].lower()} tools and tasks, newest first.",
+              f"{t['count']} {sec} about {low} tools and tasks, newest first.",
               f"{t['name']} {sec} on {brand}: {t['count']} short, practical {sec} about "
-              f"{t['name'].lower()} tasks, newest first.", groups[t["slug"]])
+              f"{low} tasks, newest first.", groups[t["slug"]])
     return out
 
 
