@@ -8,9 +8,19 @@
       "tool_slug": "url-cleaner",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "word-frequency-counter-terms",
+      "title": "Word Frequency Counter Terms Explained with Example",
+      "card_title": "Word Frequency Counter Terms",
+      "card_blurb": "One‑sentence definitions and a practical example for using a word frequency counter.",
+      "tool_slug": "word-frequency-counter",
+      "date": "2026-12-19",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
-    "url-cleaner"
+    "url-cleaner",
+    "word-frequency-counter"
   ]
 }
