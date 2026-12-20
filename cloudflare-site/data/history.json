@@ -26,11 +26,21 @@
       "tool_slug": "ai-image-generator",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "free-plagiarism-checker-research",
+      "title": "How a free plagiarism checker saved my research draft",
+      "card_title": "Free plagiarism checker demo",
+      "card_blurb": "See how a no‑sign‑up scan catches missed citations fast.",
+      "tool_slug": "plagiarism-checker",
+      "date": "2026-12-20",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "image-converter",
     "svg-compressor",
-    "ai-image-generator"
+    "ai-image-generator",
+    "plagiarism-checker"
   ]
 }
