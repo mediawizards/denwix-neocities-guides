@@ -26,11 +26,21 @@
       "tool_slug": "link-wrapper-remover",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "why-css-selector-tester-matters",
+      "title": "Why a css selector tester matters for debugging CSS",
+      "card_title": "Why a css selector tester matters",
+      "card_blurb": "A quick look at a real bug and how the free tester solves it step by step.",
+      "tool_slug": "css-selector-tester",
+      "date": "2026-12-20",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "url-cleaner",
     "word-frequency-counter",
-    "link-wrapper-remover"
+    "link-wrapper-remover",
+    "css-selector-tester"
   ]
 }
