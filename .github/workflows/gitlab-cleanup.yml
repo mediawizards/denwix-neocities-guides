@@ -1,0 +1,16 @@
+name: One-off GitLab project delete
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          code=$(curl -s -o out.txt -w '%{http_code}' -X DELETE -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+            "https://gitlab.com/api/v4/projects/mediawizards1%2Fmediawizards1.gitlab.io")
+          echo "DELETE HTTP $code"; cat out.txt; echo
+          [ "$code" = "202" ] || [ "$code" = "204" ] || [ "$code" = "404" ]
