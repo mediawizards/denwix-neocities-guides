@@ -8,9 +8,19 @@
       "tool_slug": "unix-timestamp-converter",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "binary-translator-recipe-mistakes",
+      "title": "Binary Translator recipe: avoid common conversion mistakes",
+      "card_title": "Avoid binary translator errors",
+      "card_blurb": "A practical recipe that spots and fixes common conversion pitfalls.",
+      "tool_slug": "binary-translator",
+      "date": "2026-12-20",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
-    "unix-timestamp-converter"
+    "unix-timestamp-converter",
+    "binary-translator"
   ]
 }
