@@ -26,11 +26,21 @@
       "tool_slug": "ai-image-generator",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "qr-code-generator-check-note",
+      "title": "Five‑Minute qr code generator Check Note for Better Results",
+      "card_title": "Quick QR Code Check",
+      "card_blurb": "Test size, scan, and URL in five minutes for reliable QR codes.",
+      "tool_slug": "qr-code-generator",
+      "date": "2026-12-20",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "image-converter",
     "svg-compressor",
-    "ai-image-generator"
+    "ai-image-generator",
+    "qr-code-generator"
   ]
 }
