@@ -107,6 +107,15 @@
       "tool_slug": "xml-sitemap-generator",
       "date": "2026-12-19",
       "origin": "auto"
+    },
+    {
+      "slug": "word-counter-keep-writing",
+      "title": "How a word counter keeps your writing on target",
+      "card_title": "Word counter basics",
+      "card_blurb": "Use a free word counter to stay within limits for titles, descriptions, and articles.",
+      "tool_slug": "word-counter",
+      "date": "2026-12-20",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -121,6 +130,7 @@
     "hash-generator",
     "seo-checker",
     "keyword-density-checker",
-    "xml-sitemap-generator"
+    "xml-sitemap-generator",
+    "word-counter"
   ]
 }
