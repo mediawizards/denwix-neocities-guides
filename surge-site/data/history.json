@@ -17,10 +17,20 @@
       "tool_slug": "binary-translator",
       "date": "2026-12-20",
       "origin": "auto"
+    },
+    {
+      "slug": "xml-formatter-recipe",
+      "title": "How to Use an XML Formatter for Clean Code",
+      "card_title": "XML Formatter Quick Recipe",
+      "card_blurb": "Step‑by‑step guide to pretty‑print or minify XML in minutes.",
+      "tool_slug": "xml-formatter",
+      "date": "2026-12-21",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "unix-timestamp-converter",
-    "binary-translator"
+    "binary-translator",
+    "xml-formatter"
   ]
 }
