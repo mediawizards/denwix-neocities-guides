@@ -4,6 +4,7 @@ Plain-language explainers for everyday web jobs: what a thing is, how it works, 
 
 ## Latest explainers
 
+* [Less to CSS conversion: formats compared and recommended](guides/less-to-css-formats-comparison.md) - Compare Less, SCSS, Stylus conversions and see which workflow the free Denwix tool fits be
 * [Why a css selector tester matters for debugging CSS](guides/why-css-selector-tester-matters.md) - A quick look at a real bug and how the free tester solves it step by step.
 * [How a safelinks decoder cleans wrapped URLs for free](guides/safelinks-decoder-cleaner.md) - Remove Outlook, Facebook, YouTube and AMP link wrappers in seconds with a free online tool
 * [Word Frequency Counter Terms Explained with Example](guides/word-frequency-counter-terms.md) - One‑sentence definitions and a practical example for using a word frequency counter.

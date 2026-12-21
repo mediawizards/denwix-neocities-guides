@@ -2,14 +2,15 @@
 
 * [Denwix Explainers](README.md)
 
+## Developer
+
+* [Less to CSS conversion: formats compared and recommended](guides/less-to-css-formats-comparison.md)
+* [Why a css selector tester matters for debugging CSS](guides/why-css-selector-tester-matters.md)
+
 ## Web & network
 
 * [How a safelinks decoder cleans wrapped URLs for free](guides/safelinks-decoder-cleaner.md)
 * [Understanding URL Cleaner Terms with a Simple Example](guides/url-cleaner-terms-example.md)
-
-## Developer
-
-* [Why a css selector tester matters for debugging CSS](guides/why-css-selector-tester-matters.md)
 
 ## Text
 
