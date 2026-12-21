@@ -35,12 +35,22 @@
       "tool_slug": "qr-code-generator",
       "date": "2026-12-20",
       "origin": "auto"
+    },
+    {
+      "slug": "password-generator-faq",
+      "title": "Password Generator FAQ: Quick Answers for Your Needs",
+      "card_title": "Password Generator FAQ",
+      "card_blurb": "Quick answers to the top questions about using a free, in‑browser password generator.",
+      "tool_slug": "password-generator",
+      "date": "2026-12-21",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "image-converter",
     "svg-compressor",
     "ai-image-generator",
-    "qr-code-generator"
+    "qr-code-generator",
+    "password-generator"
   ]
 }
