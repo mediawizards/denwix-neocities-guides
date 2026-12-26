@@ -44,6 +44,15 @@
       "tool_slug": "password-generator",
       "date": "2026-12-21",
       "origin": "auto"
+    },
+    {
+      "slug": "hash-generator-before-after",
+      "title": "Hash Generator Before‑After: Fix Common Mistakes",
+      "card_title": "Before‑After Hash Generator Fix",
+      "card_blurb": "See a bad hash use and the corrected version in minutes.",
+      "tool_slug": "hash-generator",
+      "date": "2026-12-26",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -51,6 +60,7 @@
     "svg-compressor",
     "ai-image-generator",
     "qr-code-generator",
-    "password-generator"
+    "password-generator",
+    "hash-generator"
   ]
 }
