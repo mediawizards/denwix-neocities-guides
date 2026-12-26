@@ -4,6 +4,7 @@
 
 ## Developer
 
+* [Code Beautifier Terms Explained with a Simple Example](guides/code-beautifier-terms-example.md)
 * [Less to CSS conversion: formats compared and recommended](guides/less-to-css-formats-comparison.md)
 * [Why a css selector tester matters for debugging CSS](guides/why-css-selector-tester-matters.md)
 

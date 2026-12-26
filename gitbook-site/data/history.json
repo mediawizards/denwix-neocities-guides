@@ -44,6 +44,15 @@
       "tool_slug": "css-preprocessor-converter",
       "date": "2026-12-21",
       "origin": "auto"
+    },
+    {
+      "slug": "code-beautifier-terms-example",
+      "title": "Code Beautifier Terms Explained with a Simple Example",
+      "card_title": "Code Beautifier Terms",
+      "card_blurb": "Quick definitions and a hands‑on example for the free Code Beautifier tool.",
+      "tool_slug": "code-beautifier",
+      "date": "2026-12-26",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -51,6 +60,7 @@
     "word-frequency-counter",
     "link-wrapper-remover",
     "css-selector-tester",
-    "css-preprocessor-converter"
+    "css-preprocessor-converter",
+    "code-beautifier"
   ]
 }
