@@ -45,6 +45,7 @@ jobs:
         env:
           SMTP_USER: admin@denwix.com
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
         run: |
           MONTH="${{ inputs.month }}"; [ -z "$MONTH" ] && MONTH=$(date -u +%Y-%m)
           MARK=data/monthly-links-sent.txt

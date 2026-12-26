@@ -30,7 +30,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 from src.targets import TARGETS  # noqa: E402
 
-TO = os.environ.get("REPORT_TO", "muhammad.daniyal.subhani@gmail.com")
+TO = os.environ["REPORT_TO"]  # secret
 SITE_NAMES = {"neocities": "Neocities (denwix.neocities.org)", "firebase": "Firebase (denwix.web.app)",
               "cloudflare": "Cloudflare (denwix-handbook)", "surge": "Surge (denwix.surge.sh)",
               "gitbook": "GitBook (Denwix Explainers)"}
@@ -188,7 +188,7 @@ def main():
     with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=60) as s:
         s.login(user, os.environ["SMTP_PASS"])
         s.send_message(msg)
-    print(f"Sent to {TO}")
+    print("Sent to the owner")
 
 
 if __name__ == "__main__":
