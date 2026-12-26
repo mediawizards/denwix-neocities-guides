@@ -125,6 +125,15 @@
       "tool_slug": "case-converter",
       "date": "2026-12-21",
       "origin": "auto"
+    },
+    {
+      "slug": "quick-checklist-lorem-ipsum-generator",
+      "title": "Quick Checklist for Using a Lorem Ipsum Generator",
+      "card_title": "Checklist for Lorem Ipsum",
+      "card_blurb": "A fast, practical checklist to get clean placeholder text from a lorem ipsum generator.",
+      "tool_slug": "lorem-ipsum-generator",
+      "date": "2026-12-26",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -141,6 +150,7 @@
     "keyword-density-checker",
     "xml-sitemap-generator",
     "word-counter",
-    "case-converter"
+    "case-converter",
+    "lorem-ipsum-generator"
   ]
 }
