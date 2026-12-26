@@ -36,7 +36,7 @@ SITE_NAMES = {"neocities": "Neocities (denwix.neocities.org)", "firebase": "Fire
               "gitbook": "GitBook (Denwix Explainers)"}
 PLATFORM_NAMES = {"devto": "dev.to", "whiz": "whiz.pub", "zyvop": "ZyVOP", "telegraph": "Telegraph",
                   "mastodon": "Mastodon", "bluesky": "Bluesky", "blogger": "Blogger", "wordpress": "WordPress.com",
-                  "ghost": "Ghost", "tumblr": "Tumblr", "writeas": "Write.as", "mataroa": "Mataroa", "netlify": "Netlify",
+                  "ghost": "Ghost", "tumblr": "Tumblr", "writeas": "Write.as", "mataroa": "Mataroa", "wix": "Wix", "netlify": "Netlify",
                   "pages": "GitHub Pages blog"}
 
 
