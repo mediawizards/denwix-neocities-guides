@@ -26,11 +26,21 @@
       "tool_slug": "xml-formatter",
       "date": "2026-12-21",
       "origin": "auto"
+    },
+    {
+      "slug": "number-base-converter-verify-file",
+      "title": "Number base converter recipe: verify file conversions",
+      "card_title": "Verify file numbers",
+      "card_blurb": "Turn file data into correct bases with a free converter.",
+      "tool_slug": "number-base-converter",
+      "date": "2026-12-26",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "unix-timestamp-converter",
     "binary-translator",
-    "xml-formatter"
+    "xml-formatter",
+    "number-base-converter"
   ]
 }
