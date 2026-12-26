@@ -35,12 +35,22 @@
       "tool_slug": "plagiarism-checker",
       "date": "2026-12-20",
       "origin": "auto"
+    },
+    {
+      "slug": "free-text-to-speech-myths-facts",
+      "title": "Free Text to Speech Myths vs Facts: What You Need to Know",
+      "card_title": "Free Text to Speech Myths",
+      "card_blurb": "Separate fact from fiction about AI voices, languages, and limits.",
+      "tool_slug": "text-to-speech",
+      "date": "2026-12-26",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
     "image-converter",
     "svg-compressor",
     "ai-image-generator",
-    "plagiarism-checker"
+    "plagiarism-checker",
+    "text-to-speech"
   ]
 }
