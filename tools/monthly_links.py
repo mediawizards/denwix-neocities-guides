@@ -77,7 +77,7 @@ def content_repo(root: str) -> list[dict]:
                          "title": title, "url": url})
 
     for a in h.get("articles", []):
-        if a.get("status") != "published" or a.get("dry_run"):
+        if a.get("status") not in ("published", "publish_unavailable", "publish_failed") or a.get("dry_run"):
             continue
         when = a.get("published_at") or a.get("created_at", "")
         title = a.get("title", a.get("tool_name", ""))
@@ -100,6 +100,9 @@ def content_repo(root: str) -> list[dict]:
         for item in d if isinstance(d, list) else d.get("posts", []) if isinstance(d, dict) else []:
             if isinstance(item, dict):
                 add(item.get("at") or item.get("date"), plat, item.get("title", ""), item.get("url"))
+    cfg = load(os.path.join(root, "config", "settings.json"))
+    if isinstance(cfg, dict) and cfg.get("publishing", {}).get("devto", {}).get("account_closed"):
+        rows = [r for r in rows if "://dev.to/" not in (r.get("url") or "")]  # closed account: those links are dead
     return rows
 
 
