@@ -127,6 +127,9 @@ def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
     return {"uploads": uploads, "title": art["title"], "slug": art["slug"]}
 
 
+EVERY_DAYS = 3  # owner 2026-12-26: one guide every 3 days per site, so hosts do not see it as spam
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=1)
@@ -137,13 +140,13 @@ def main(argv=None) -> int:
     ap.add_argument("--rebuild-only", action="store_true",
                     help="no new guide: just rebuild home/archive/topic pages + sitemap and deploy them")
     ap.add_argument("--skip-if-done-today", action="store_true",
-                    help="scheduled retry runs: do nothing if today's post already exists")
+                    help="scheduled runs: do nothing if a post went out in the last EVERY_DAYS days")
     args = ap.parse_args(argv)
 
     history = site.load_history()
-    today = dt.date.today().isoformat()
-    if args.skip_if_done_today and any(g.get("date") == today for g in history["guides"]):
-        log.info("Today's post already exists; retry run has nothing to do")
+    since = (dt.date.today() - dt.timedelta(days=EVERY_DAYS)).isoformat()
+    if args.skip_if_done_today and any(g.get("date", "") > since for g in history["guides"]):
+        log.info("A post went out in the last %d days; nothing to do", EVERY_DAYS)
         if os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                 out.write("skipped=true\n")
