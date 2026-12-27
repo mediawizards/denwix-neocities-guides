@@ -4,6 +4,7 @@ Sources
   * this repo: Neocities, Firebase, Cloudflare, Surge, GitBook (data/history.json per site)
   * mediawizards/denwix-content-automation (public, checked out to ./content): dev.to, GitHub Pages blog,
     whiz.pub, ZyVOP, Telegraph and every other syndication URL, plus Mastodon daily tool posts
+  * the bookmarking sites (data/bookmarks.json of the same repo)
   * denwix.com blog posts from the site's RSS feed (best effort)
 
 Body = this month's links grouped by site. Attachment = CSV of ALL links ever made.
@@ -100,6 +101,9 @@ def content_repo(root: str) -> list[dict]:
         for item in d if isinstance(d, list) else d.get("posts", []) if isinstance(d, dict) else []:
             if isinstance(item, dict):
                 add(item.get("at") or item.get("date"), plat, item.get("title", ""), item.get("url"))
+    for p in load(os.path.join(root, "data", "bookmarks.json")).get("posts", []):
+        if p.get("story"):  # only stories that were seen live
+            add(p.get("at"), f"Bookmark: {p['site']}", p.get("title", ""), p["story"])
     cfg = load(os.path.join(root, "config", "settings.json"))
     if isinstance(cfg, dict) and cfg.get("publishing", {}).get("devto", {}).get("account_closed"):
         rows = [r for r in rows if "://dev.to/" not in (r.get("url") or "")]  # closed account: those links are dead
@@ -187,6 +191,9 @@ def main():
     msg.add_alternative(f"<html><body style='font-family:Arial,sans-serif'>{body}</body></html>", subtype="html")
     msg.add_attachment(csv_text.encode("utf-8"), maintype="text", subtype="csv",
                        filename=f"denwix-all-article-links-{month}.csv")
+    # Gmail cuts long emails, so this month's full list is also a page of its own
+    msg.add_attachment(f"<meta charset='utf-8'>{body}".encode("utf-8"), maintype="text", subtype="html",
+                       filename=f"denwix-links-{month}.html")
     host, port = os.environ.get("SMTP_HOST", "smtp.hostinger.com"), int(os.environ.get("SMTP_PORT", "465"))
     with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=60) as s:
         s.login(user, os.environ["SMTP_PASS"])
