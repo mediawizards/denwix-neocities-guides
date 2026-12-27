@@ -83,14 +83,14 @@ def content_repo(root: str) -> list[dict]:
         when = a.get("published_at") or a.get("created_at", "")
         title = a.get("title", a.get("tool_name", ""))
         for p, u in (a.get("urls") or {}).items():
-            add(when, p, title, u)
+            add(when, "pages" if p == "blog" else p, title, u)
         for p, d in (a.get("destinations") or {}).items():
             if isinstance(d, dict) and d.get("status") == "published":
-                add(when, p, title, d.get("url"))
+                add(when, "pages" if p == "blog" else p, title, d.get("url"))
         for p, d in (a.get("syndication") or {}).items():
             if isinstance(d, dict) and d.get("status") == "published":
                 add(d.get("at") or when, p, title, d.get("url") or d.get("post_url"))
-        if not a.get("variant_of") and a.get("path") and "devto" in (a.get("urls") or {}):
+        if not a.get("variant_of") and a.get("path") and {"devto", "blog"} & set(a.get("urls") or {}):
             name = os.path.basename(a["path"])
             add(when, "pages", title, pages_base + (name[11:] or name) + "/")
     for p in h.get("daily_promos", []):
@@ -104,10 +104,8 @@ def content_repo(root: str) -> list[dict]:
     for p in load(os.path.join(root, "data", "bookmarks.json")).get("posts", []):
         if p.get("story"):  # only stories that were seen live
             add(p.get("at"), f"Bookmark: {p['site']}", p.get("title", ""), p["story"])
-    cfg = load(os.path.join(root, "config", "settings.json"))
-    if isinstance(cfg, dict) and cfg.get("publishing", {}).get("devto", {}).get("account_closed"):
-        rows = [r for r in rows if "://dev.to/" not in (r.get("url") or "")]  # closed account: those links are dead
-    return rows
+    # the dev.to account is suspended: those links are dead
+    return [r for r in rows if "://dev.to/" not in (r.get("url") or "")]
 
 
 def denwix_posts() -> tuple[list[dict], str]:
