@@ -3,7 +3,7 @@
 Sources
   * this repo: Neocities, Firebase, Cloudflare, Surge, GitBook (data/history.json per site)
   * mediawizards/denwix-content-automation (public, checked out to ./content): dev.to, GitHub Pages blog,
-    whiz.pub, ZyVOP, Telegraph and every other syndication URL, plus Mastodon daily tool posts
+    whiz.pub, ZyVOP, Telegraph and every other syndication URL
   * the bookmarking sites (data/bookmarks.json of the same repo)
   * denwix.com blog posts from the site's RSS feed (best effort)
 
@@ -93,9 +93,6 @@ def content_repo(root: str) -> list[dict]:
         if not a.get("variant_of") and a.get("path") and {"devto", "blog"} & set(a.get("urls") or {}):
             name = os.path.basename(a["path"])
             add(when, "pages", title, pages_base + (name[11:] or name) + "/")
-    for p in h.get("daily_promos", []):
-        if p.get("status") == "published":
-            add(p.get("at") or p.get("date"), "mastodon", f"Tool post: {p.get('name', '')}", p.get("post_url"))
     for fname, plat in (("zyvop-published.json", "zyvop"), ("whiz-published.json", "whiz")):
         d = load(os.path.join(root, "data", fname))
         for item in d if isinstance(d, list) else d.get("posts", []) if isinstance(d, dict) else []:
@@ -104,8 +101,8 @@ def content_repo(root: str) -> list[dict]:
     for p in load(os.path.join(root, "data", "bookmarks.json")).get("posts", []):
         if p.get("story"):  # only stories that were seen live
             add(p.get("at"), f"Bookmark: {p['site']}", p.get("title", ""), p["story"])
-    # the dev.to account is suspended: those links are dead
-    return [r for r in rows if "://dev.to/" not in (r.get("url") or "")]
+    # the dev.to and Mastodon accounts are suspended: those links are dead
+    return [r for r in rows if not any(x in (r.get("url") or "") for x in ("://dev.to/", "://mastodon.social/"))]
 
 
 def denwix_posts() -> tuple[list[dict], str]:
