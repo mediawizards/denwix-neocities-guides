@@ -1,7 +1,7 @@
 name: Monthly article links email
 
 # Last day of every month: emails every article link the automations made that month
-# (5 static sites here + dev.to/whiz/ZyVOP/Telegraph/Mastodon/GitHub Pages from denwix-content-automation
+# (5 static sites here + dev.to/whiz/ZyVOP/Telegraph/GitHub Pages from denwix-content-automation
 # + denwix.com blog posts), with a CSV of all links ever made. Sent from admin@denwix.com (secret SMTP_PASS).
 
 on:

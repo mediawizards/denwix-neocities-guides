@@ -152,7 +152,7 @@ def render_md_guide(meta: dict, art: dict, shot: bool) -> str:
 
 _MD_FOOTER = ("\n---\n\nTools referenced live at [denwix.com](https://denwix.com/). Follow Denwix on "
               "[Facebook](https://facebook.com/denwix), "
-              "[Mastodon](https://mastodon.social/@denwix), [Bluesky](https://bsky.app/profile/denwix.bsky.social), "
+              "[Bluesky](https://bsky.app/profile/denwix.bsky.social), "
               "[Tumblr](https://denwix.tumblr.com/), [Telegram](https://t.me/mediainfotainment1) and "
               "[Discord](https://discord.gg/7phNGrStdx).\n")
 
