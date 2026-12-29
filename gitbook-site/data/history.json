@@ -53,6 +53,15 @@
       "tool_slug": "code-beautifier",
       "date": "2026-12-26",
       "origin": "auto"
+    },
+    {
+      "slug": "curl-converter-settings",
+      "title": "curl converter settings explained with sensible defaults",
+      "card_title": "curl converter guide",
+      "card_blurb": "Explore settings and defaults for fast request conversion.",
+      "tool_slug": "curl-converter",
+      "date": "2026-12-29",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -61,6 +70,7 @@
     "link-wrapper-remover",
     "css-selector-tester",
     "css-preprocessor-converter",
-    "code-beautifier"
+    "code-beautifier",
+    "curl-converter"
   ]
 }

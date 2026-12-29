@@ -4,6 +4,7 @@ Plain-language explainers for everyday web jobs: what a thing is, how it works, 
 
 ## Latest explainers
 
+* [curl converter settings explained with sensible defaults](guides/curl-converter-settings.md) - Explore settings and defaults for fast request conversion.
 * [Code Beautifier Terms Explained with a Simple Example](guides/code-beautifier-terms-example.md) - Quick definitions and a hands‑on example for the free Code Beautifier tool.
 * [Less to CSS conversion: formats compared and recommended](guides/less-to-css-formats-comparison.md) - Compare Less, SCSS, Stylus conversions and see which workflow the free Denwix tool fits be
 * [Why a css selector tester matters for debugging CSS](guides/why-css-selector-tester-matters.md) - A quick look at a real bug and how the free tester solves it step by step.
