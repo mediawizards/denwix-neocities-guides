@@ -53,6 +53,15 @@
       "tool_slug": "hash-generator",
       "date": "2026-12-26",
       "origin": "auto"
+    },
+    {
+      "slug": "fix-missing-meta-tags-seo-checker",
+      "title": "Fix Missing Meta Tags Fast with seo checker",
+      "card_title": "Repair Missing Meta Tags",
+      "card_blurb": "Step‑by‑step fix for on‑page SEO issues using a free tool.",
+      "tool_slug": "seo-checker",
+      "date": "2026-12-29",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -61,6 +70,7 @@
     "ai-image-generator",
     "qr-code-generator",
     "password-generator",
-    "hash-generator"
+    "hash-generator",
+    "seo-checker"
   ]
 }
