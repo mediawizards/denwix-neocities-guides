@@ -44,6 +44,15 @@
       "tool_slug": "text-to-speech",
       "date": "2026-12-26",
       "origin": "auto"
+    },
+    {
+      "slug": "color-contrast-checker-terms-steps",
+      "title": "Color Contrast Checker Guide: Terms Then Tool Steps",
+      "card_title": "Color Contrast Checker Walkthrough",
+      "card_blurb": "Learn key contrast terms and test colors with a free WCAG tool step by step.",
+      "tool_slug": "color-contrast-checker",
+      "date": "2026-12-29",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -51,6 +60,7 @@
     "svg-compressor",
     "ai-image-generator",
     "plagiarism-checker",
-    "text-to-speech"
+    "text-to-speech",
+    "color-contrast-checker"
   ]
 }
