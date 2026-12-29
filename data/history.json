@@ -134,6 +134,15 @@
       "tool_slug": "lorem-ipsum-generator",
       "date": "2026-12-26",
       "origin": "auto"
+    },
+    {
+      "slug": "unused-css-finder-checklist",
+      "title": "Unused CSS Finder Quick Checklist for Cleaner Stylesheets",
+      "card_title": "Quick Unused CSS Checklist",
+      "card_blurb": "Follow this short list to spot dead CSS and clean up your site safely.",
+      "tool_slug": "unused-css-finder",
+      "date": "2026-12-29",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -151,6 +160,7 @@
     "xml-sitemap-generator",
     "word-counter",
     "case-converter",
-    "lorem-ipsum-generator"
+    "lorem-ipsum-generator",
+    "unused-css-finder"
   ]
 }
