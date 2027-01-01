@@ -143,6 +143,15 @@
       "tool_slug": "unused-css-finder",
       "date": "2026-12-29",
       "origin": "auto"
+    },
+    {
+      "slug": "integrating-ssl-checker-daily-checks",
+      "title": "Integrating an ssl checker into daily site checks",
+      "card_title": "Add an ssl checker to your routine",
+      "card_blurb": "Quickly verify HTTPS setup and certificate expiry as part of regular site health checks.",
+      "tool_slug": "ssl-checker",
+      "date": "2027-01-01",
+      "origin": "auto"
     }
   ],
   "used_tool_slugs": [
@@ -161,6 +170,7 @@
     "word-counter",
     "case-converter",
     "lorem-ipsum-generator",
-    "unused-css-finder"
+    "unused-css-finder",
+    "ssl-checker"
   ]
 }
