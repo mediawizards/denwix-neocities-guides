@@ -4,6 +4,7 @@ Plain-language explainers for everyday web jobs: what a thing is, how it works, 
 
 ## Latest explainers
 
+* [Color Scheme Generator Terms Explained with a Simple Example](guides/color-scheme-generator-terms.md) - One‑sentence definitions and a quick palette example.
 * [curl converter settings explained with sensible defaults](guides/curl-converter-settings.md) - Explore settings and defaults for fast request conversion.
 * [Code Beautifier Terms Explained with a Simple Example](guides/code-beautifier-terms-example.md) - Quick definitions and a hands‑on example for the free Code Beautifier tool.
 * [Less to CSS conversion: formats compared and recommended](guides/less-to-css-formats-comparison.md) - Compare Less, SCSS, Stylus conversions and see which workflow the free Denwix tool fits be
