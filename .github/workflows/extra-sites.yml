@@ -65,6 +65,8 @@ jobs:
 
       - name: Tests
         if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          SITE_TARGET: neocities   # what the tests expect; test_hosts.py sets each site itself
         run: python -m pytest -q
 
       - name: Find or make the site
