@@ -82,6 +82,8 @@ def generate_one(llm: ChainLLM, tool: dict, history: dict) -> dict | None:
 
 
 def build_and_record(art: dict, history: dict, do_shot: bool) -> dict:
+    name = next((t["name"] for t in site.load_tools() if t["slug"] == art["tool_slug"]), art["tool_slug"].replace("-", " "))
+    art["markdown"] = content.ensure_link(art["markdown"], name, art["tool_url"])  # the best draft may still miss it
     taken = site.existing_slugs(history)
     art["slug"] = unique_slug(art["slug"], taken)
     meta = {k: art[k] for k in ("slug", "title", "description", "kicker", "meta_line", "lede")}

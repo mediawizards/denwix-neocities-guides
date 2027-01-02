@@ -175,7 +175,6 @@ def normalize(data: dict, tool: dict) -> dict:
     title = re.sub(r"\s+", " ", str(data.get("title", ""))).strip().strip('"')
     slug = slugify(str(data.get("slug") or title or tool["slug"]))
     kp = str(data.get("keyphrase") or "").strip().lower()[:60] or tool["name"].lower()
-    body = ensure_link(body, tool["name"], tool["url"])
     title, body = title.replace("\u2011", "-"), body.replace("\u2011", "-")  # models like the odd non-breaking hyphen
     return {
         "title": title,
