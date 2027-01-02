@@ -69,3 +69,8 @@ def test_banned_phrase_flagged():
             "markdown": good_markdown() + "\n\nThis is a game-changer."}
     art = content.normalize(data, TOOL)
     assert any("remove phrases" in p for p in content.validate(art))
+
+
+def test_list_right_under_a_paragraph_is_a_list():
+    html = content.markdown_to_html("Do this:\n- one\n- two\n\n```\na\n- b\n```")
+    assert html.count("<li>") == 2 and "a\n- b" in html

@@ -112,6 +112,8 @@ def build_prompt(tool: dict, angle: str, avoid_titles: list[str], feedback: str 
 TOOL FACTS (the only source of truth):
 name: {tool['name']}
 what it does: {tool['facts']}
+The facts are short, so the tool may do more than they say. Never write that it cannot do something, never invent
+button names, settings or limits, and show an example output only when you are certain it is correct.
 
 ALLOWED LINK (the only URL you may use, as a natural inline markdown link, once or twice):
 {tool['name']} -> {tool['url']}
@@ -173,6 +175,7 @@ def normalize(data: dict, tool: dict) -> dict:
     title = re.sub(r"\s+", " ", str(data.get("title", ""))).strip().strip('"')
     slug = slugify(str(data.get("slug") or title or tool["slug"]))
     kp = str(data.get("keyphrase") or "").strip().lower()[:60] or tool["name"].lower()
+    title, body = title.replace("\u2011", "-"), body.replace("\u2011", "-")  # models like the odd non-breaking hyphen
     return {
         "title": title,
         "keyphrase": kp,
@@ -238,7 +241,24 @@ def overlap_ratio(new_text: str, existing_texts: list[str]) -> float:
     return hits / len(new)
 
 
+_ITEM = re.compile(r"^(?:[-*+]|\d+[.)])\s+")
+
+
+def space_lists(md: str) -> str:
+    """A list right under a paragraph needs an empty line before it, or Python-Markdown prints it as plain text."""
+    out, code, prev = [], False, ""
+    for line in md.split("\n"):
+        if line.lstrip().startswith("```"):
+            code = not code
+        elif not code and _ITEM.match(line) and prev.strip() and not _ITEM.match(prev) and not prev.startswith((" ", "\t")):
+            out.append("")
+        out.append(line)
+        prev = line
+    return "\n".join(out)
+
+
 def markdown_to_html(md: str) -> str:
+    md = space_lists(md)
     html = md_lib.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
     # add rel=noopener to external links and open denwix in the same tab (internal links are relative)
     html = re.sub(r'<a href="(https?://[^"]+)">', r'<a href="\1" rel="noopener">', html)
