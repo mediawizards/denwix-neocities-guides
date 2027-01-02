@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mediawizards01-denwix-exercises.static.hf.space/sitemap.xml

@@ -1,4 +1,16 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "three-url-encoder-decoder-exercises",
+      "title": "Three URL Encoder Decoder Exercises: Easy to Hard",
+      "card_title": "Three Quick URL Exercises",
+      "card_blurb": "Step‑by‑step practice with the free URL encoder decoder tool.",
+      "tool_slug": "url-encoder-decoder",
+      "date": "2027-01-02",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "url-encoder-decoder"
+  ]
 }
