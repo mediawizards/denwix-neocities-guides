@@ -70,6 +70,31 @@ ANGLES_EXPLAINERS = [
     "an explainer of the common terms around this task, each in one plain sentence, then a worked example",
 ]
 
+# Cloudflare Pages "Denwix Playbook": help with a decision.
+ANGLES_PLAYBOOK = [
+    "a decision guide: three situations a reader may be in, and the best choice for each one",
+    "a 'when to use it and when not to' guide, with honest limits taken from the facts",
+    "a guide for one job role (shop owner, teacher, blogger or office worker): where this task turns up in their week",
+    "a before-you-publish guide: what to decide first, what to do next, what to check last",
+]
+
+# Hugging Face "Denwix Exercises": the reader does a small task. Never claims that we ran a test.
+ANGLES_EXERCISES = [
+    "a try-it-yourself exercise: a small sample to copy, a task, the steps, then how to check your own answer",
+    "three short exercises from easy to hard, each with a hint and a way to check the result",
+    "a find-the-mistake exercise: show a faulty sample, ask what is wrong, then explain and fix it",
+    "a practice session of ten minutes: what to prepare, what to try, what to notice",
+]
+
+# Quarto Pub "Denwix Reference": look-up sheets.
+ANGLES_REFERENCE = [
+    "a reference sheet: each setting or option in a table with what it does, then notes on the ones people mix up",
+    "a glossary sheet: the terms of this task in short entries, then one worked example that uses them",
+    "a question-and-answer sheet: short questions as headings, each answered in two or three sentences",
+    "a symptom-to-cause sheet: a table of what you see, why it happens and what to change",
+]
+EXTRA_ANGLES = {"pages": ANGLES_PLAYBOOK, "huggingface": ANGLES_EXERCISES, "quarto": ANGLES_REFERENCE}
+
 BANNED = ["in today's digital", "game-changer", "game changer", "unleash", "delve", "seamless",
           "look no further", "ultimate guide", "cutting-edge", "supercharge", "as an ai"]
 

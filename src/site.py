@@ -49,6 +49,9 @@ def pick_tool(tools: list[dict], history: dict) -> dict:
     elif TARGET == "gitbook":  # GitBook explainers start three quarters of the way in
         k = len(tools) * 3 // 4
         order = tools[k:] + tools[:k]
+    elif TARGET in ("pages", "huggingface", "quarto"):  # each starts at its own place, so the sites differ on any day
+        k = int(len(tools) * {"pages": 0.15, "huggingface": 0.35, "quarto": 0.62}[TARGET])
+        order = tools[k:] + tools[:k]
     else:
         order = tools
     for t in order:
@@ -186,6 +189,13 @@ def rebuild_index(history: dict) -> list[str]:
         html = template.render_list(base, kicker, heading, lede, desc, cards, page, pages, topics)
         written.append(_write(template.page_url(base, page).lstrip("/"), html))
     return written
+
+
+def write_fixed_pages() -> None:
+    """about.html, 404.html and robots.txt of the sites that src/hosts.py sends."""
+    _write("about.html", template.render_about())
+    _write("404.html", template.render_404())
+    _write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {template.SITE}/sitemap.xml\n")
 
 
 def rebuild_sitemap(history: dict) -> None:

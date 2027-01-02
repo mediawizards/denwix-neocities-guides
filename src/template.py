@@ -52,10 +52,12 @@ _HEADER = """<header class="site">
   </div>
 </header>""".replace("{BA}", T["brand_a"]).replace("{BB}", T["brand_b"])
 
+NOTE = "" if TARGET in ("pages", "huggingface", "quarto") else "Written by hand &middot; "
+
 _FOOTER = f"""<footer class="site">
   <div class="wrap">
 {_social_html()}
-    <p class="ft-note">Written by hand &middot; Tools referenced live at <a href="https://denwix.com/" rel="noopener">denwix.com</a> &middot; Hosted on {T['host']}.</p>
+    <p class="ft-note">{NOTE}Tools referenced live at <a href="https://denwix.com/" rel="noopener">denwix.com</a> &middot; Hosted on {T['host']}.</p>
   </div>
 </footer>"""
 
@@ -258,7 +260,23 @@ def render_home(guides: list[dict], topics: list[dict] | None = None, total: int
             if total > HOME_LATEST else "")
     topics_block = (f'\n\n  <h2 class="topics-h">Browse by topic</h2>\n{_topics_html(topics)}'
                     if topics else "")
-    if TARGET == "surge":
+    if TARGET in EXTRA:
+        x = EXTRA[TARGET]
+        body = f"""  <span class="kicker">{x['kicker']}</span>
+  <h1>{x['h1']}</h1>
+  <p class="lede">{x['lede']}</p>
+
+  <p>{x['intro']}</p>
+
+  <div class="cards">
+{cards_html}
+  </div>{more}{topics_block}
+
+  <div class="tip">
+    {x['tip']}
+  </div>"""
+        title, description = x["title"], x["description"]
+    elif TARGET == "surge":
         body = f"""  <span class="kicker">Task recipes</span>
   <h1>Step-by-step recipes for everyday web jobs</h1>
   <p class="lede">Each recipe lists what you need, the steps in order, and what the result should look like.</p>
@@ -337,6 +355,67 @@ def render_home(guides: list[dict], topics: list[dict] | None = None, total: int
     }
     head_extra = _head_extra(title, description, f"{SITE}/", "website", None, website)
     return _page(title, description, f"{SITE}/", body, head_extra)
+
+
+_DX = '<a href="https://denwix.com/free-tools/" rel="noopener">Denwix</a>'
+EXTRA = {
+    "pages": {
+        "kicker": "Decide first", "h1": "Plays for choosing the right fix on the web",
+        "lede": "Each play starts with a choice you have to make and ends with a clear next step.",
+        "intro": f"Which format, which setting, which order? Every play takes one of these questions, compares the options and says which one fits which case. Most plays use a free browser tool from {_DX}, with no account needed.",
+        "tip": "<strong>In a hurry?</strong> Read the table in the play first. It shows the options side by side.",
+        "title": "Denwix Playbook \u2014 Choose the Right Fix for Web Tasks",
+        "description": "Decision guides for images, SEO tags, security, data formats and page speed: the options compared and the one that fits your case.",
+        "about": ["A guide that lists ten options still leaves you with the hard part, which is choosing one. The plays on this site start there.",
+                  "Each play names the situation, compares the options in a small table and gives one clear pick for each case. It also says when a tool is the wrong choice."],
+    },
+    "huggingface": {
+        "kicker": "Learn by doing", "h1": "Small exercises for everyday web jobs",
+        "lede": "Each exercise gives you a task, the steps and a way to check your own answer.",
+        "intro": f"You learn a tool faster when you use it. Copy the sample, try the task, then compare your result with the check at the end. The exercises use free browser tools from {_DX}, so there is nothing to install.",
+        "tip": "<strong>Stuck on a step?</strong> Change one thing, run it again and see what moved. That answers most questions.",
+        "title": "Denwix Exercises \u2014 Practice Everyday Web Tasks",
+        "description": "Short practice exercises for images, text, SEO tags, passwords and data formats, each with a sample, clear steps and a way to check.",
+        "about": ["Reading about a task is not the same as doing it. This site gives you small things to try, each about ten minutes long.",
+                  "Every exercise has a sample to copy, a task, the steps and a check. You can repeat it later with your own file or text."],
+    },
+    "quarto": {
+        "kicker": "Look it up", "h1": "Reference sheets for everyday web jobs",
+        "lede": "Settings, terms and common errors on one page each, ready to look up while you work.",
+        "intro": f"Keep a sheet open next to your work and jump to the row you need. Each sheet covers one task and points to a free browser tool from {_DX} where that helps.",
+        "tip": "<strong>Looking for one word?</strong> Press Ctrl + F on a sheet and type the setting or the error you see.",
+        "title": "Denwix Reference \u2014 Look-Up Sheets for Web Tasks",
+        "description": "Quick reference sheets on image formats, SEO tags, security, data formats and page speed: settings, terms and common errors in tables.",
+        "about": ["Some questions come back every month: what does this setting do, and why does this error show up? The sheets on this site answer them in one place.",
+                  "A sheet has short entries and at least one table. It is made for looking things up, so you do not have to read it from top to bottom."],
+    },
+}
+
+
+def render_about() -> str:
+    x = EXTRA[TARGET]
+    paras = "\n\n".join(f"  <p>{p}</p>" for p in x["about"])
+    body = f"""  <span class="kicker">About</span>
+  <h1>About {BRAND}</h1>
+  <p class="lede">{x['lede']}</p>
+
+{paras}
+
+  <p>The tools named here come from <a href="https://denwix.com/" rel="noopener">Denwix</a>, which also runs this site. They are free and need no account.</p>"""
+    desc = f"What {BRAND} is, how each page is laid out, and which free browser tools it uses."
+    title = f"About {BRAND}"
+    url = f"{SITE}/about.html"
+    page = {"@context": "https://schema.org", "@type": "AboutPage", "name": title, "url": url, "description": desc, "publisher": ORG, "inLanguage": "en"}
+    return _page(title, desc, url, body, _head_extra(title, desc, url, "website", None, page))
+
+
+def render_404() -> str:
+    sec = T["section"].lower()
+    body = f"""  <span class="kicker">404</span>
+  <h1>That page is not here</h1>
+  <p class="lede">The link may be old or mistyped.</p>
+  <p><a href="/">Go to all {sec}</a> or browse the {_DX} tools.</p>"""
+    return _page(f"Page not found \u2014 {BRAND}", "This page could not be found.", f"{SITE}/", body)
 
 
 def render_sitemap(slugs: list[str], list_pages: list[str] | None = None) -> str:

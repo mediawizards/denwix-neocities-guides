@@ -34,7 +34,9 @@ from src.targets import TARGETS  # noqa: E402
 TO = os.environ["REPORT_TO"]  # secret
 SITE_NAMES = {"neocities": "Neocities (denwix.neocities.org)", "firebase": "Firebase (denwix.web.app)",
               "cloudflare": "Cloudflare (denwix-handbook)", "surge": "Surge (denwix.surge.sh)",
-              "gitbook": "GitBook (Denwix Explainers)"}
+              "gitbook": "GitBook (Denwix Explainers)",
+              "pages": "Cloudflare Pages (Denwix Playbook)", "huggingface": "Hugging Face (Denwix Exercises)",
+              "quarto": "Quarto Pub (Denwix Reference)"}
 PLATFORM_NAMES = {"devto": "dev.to", "whiz": "whiz.pub", "zyvop": "ZyVOP", "telegraph": "Telegraph",
                   "mastodon": "Mastodon", "bluesky": "Bluesky", "blogger": "Blogger", "wordpress": "WordPress.com",
                   "ghost": "Ghost", "tumblr": "Tumblr", "writeas": "Write.as", "mataroa": "Mataroa", "wix": "Wix", "netlify": "Netlify",
@@ -60,7 +62,7 @@ def static_sites() -> list[dict]:
             slug = g.get("slug")
             if not slug:
                 continue
-            url = f"{t['site']}/guides/{slug}" + ("" if name == "gitbook" else ".html")
+            url = f"{t['site']}/guides/{slug}" + ("" if name in ("gitbook", "pages") else ".html")
             rows.append({"date": g.get("date", ""), "site": SITE_NAMES.get(name, name),
                          "title": g.get("title", slug), "url": url})
     return rows

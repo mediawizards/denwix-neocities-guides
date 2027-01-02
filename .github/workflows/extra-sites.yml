@@ -1,0 +1,151 @@
+name: Extra guide sites (Cloudflare Pages, Hugging Face, Quarto Pub)
+
+# Owner 2027-01-03. Three more sites, each with its own format, look and history folder; one new page per site
+# every 3 days (EVERY_DAYS in src/main.py). A site whose secret is missing is skipped with a warning.
+#   pages        CLOUDFLARE_API_TOKEN (needs the right "Cloudflare Pages: Edit") + CLOUDFLARE_ACCOUNT_ID
+#   huggingface  HF_TOKEN (role: write)
+#   quarto       QUARTO_PUB_AUTH_TOKEN
+
+on:
+  schedule:
+    - cron: "40 8 * * *"
+    # retry: does nothing when the first run posted
+    - cron: "20 14 * * *"
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Which site"
+        type: choice
+        options: [all, pages, huggingface, quarto]
+        default: all
+      dry_run:
+        description: "Write and build, but send nothing"
+        type: boolean
+        default: false
+      no_shot:
+        description: "Skip the tool screenshot"
+        type: boolean
+        default: false
+      rebuild_only:
+        description: "No new page, just rebuild and send the site"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-guides
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1   # one after the other, so each site sees the pages of the one before it
+      matrix:
+        site: ${{ fromJSON((inputs.site || 'all') == 'all' && '["pages","huggingface","quarto"]' || format('["{0}"]', inputs.site)) }}
+    env:
+      SITE_TARGET: ${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}   # the newest commit, not the one the run started from
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -q -r requirements.txt
+
+      - name: Tests
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python -m pytest -q
+
+      - name: Find or make the site
+        id: prep
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          QUARTO_PUB_AUTH_TOKEN: ${{ secrets.QUARTO_PUB_AUTH_TOKEN }}
+        run: python -m src.hosts prepare ${{ inputs.dry_run && '--dry-run' || '' }} ${{ github.event_name == 'schedule' && '--schedule' || '' }}
+
+      - name: Save the site address
+        if: ${{ steps.prep.outputs.ready == 'true' && !inputs.dry_run }}
+        run: bash tools/commit_back.sh "$SITE_TARGET-site/data/host.json" "Address of the $SITE_TARGET site"
+
+      - name: Browser for the screenshot
+        if: ${{ steps.prep.outputs.ready == 'true' && !inputs.no_shot && !inputs.rebuild_only }}
+        run: python -m playwright install --with-deps chromium
+
+      - name: Generate
+        id: gen
+        if: ${{ steps.prep.outputs.ready == 'true' }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          python -m src.main --count 1
+          ${{ inputs.no_shot && '--no-shot' || '' }}
+          ${{ inputs.rebuild_only && '--rebuild-only' || '' }}
+          ${{ github.event_name == 'schedule' && '--skip-if-done-today' || '' }}
+
+      - name: Build the public files
+        id: build
+        if: ${{ steps.prep.outputs.ready == 'true' && steps.gen.outputs.skipped != 'true' }}
+        run: |
+          python -m src.hosts build
+          echo "send=${{ !inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the dry-run files
+        if: ${{ inputs.dry_run && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.site }}
+          path: ${{ matrix.site }}-site/dist
+          retention-days: 3
+
+      - name: Send to Cloudflare Pages
+        if: ${{ steps.build.outputs.send == 'true' && matrix.site == 'pages' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx -y wrangler@4 pages deploy pages-site/dist --project-name denwix-playbook --branch main --commit-dirty=true
+
+      - name: Send to Hugging Face or Quarto Pub
+        if: ${{ steps.build.outputs.send == 'true' && matrix.site != 'pages' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          QUARTO_PUB_AUTH_TOKEN: ${{ secrets.QUARTO_PUB_AUTH_TOKEN }}
+        run: python -m src.hosts deploy
+
+      - name: Commit generated content
+        if: ${{ steps.build.outputs.send == 'true' }}
+        run: bash tools/commit_back.sh "$SITE_TARGET-site" "New page on the $SITE_TARGET site"
+
+      - name: Check the new post is live
+        id: live
+        if: ${{ steps.build.outputs.send == 'true' }}
+        run: python -m src.health live
+
+      - name: Alert owner (GitHub issue)
+        if: ${{ failure() && !inputs.dry_run && (steps.live.outcome == 'failure' || github.event.schedule == '20 14 * * *') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.health alert-open "Aaj ka post publish nahi hua (main run + retry dono fail), ya naya post live site par nahi mila."
+
+      - name: Clear alert
+        if: ${{ success() && steps.build.outputs.send == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.health alert-close
