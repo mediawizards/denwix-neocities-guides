@@ -1,4 +1,16 @@
 {
-  "guides": [],
-  "used_tool_slugs": []
+  "guides": [
+    {
+      "slug": "before-publish-canonical-tag-generator",
+      "title": "Before-You-Publish Checklist with a Canonical Tag Generator",
+      "card_title": "Publish‑Ready Canonical Tags",
+      "card_blurb": "Follow this checklist to decide, generate, and test canonical tags before publishing.",
+      "tool_slug": "canonical-tag-generator",
+      "date": "2027-01-02",
+      "origin": "auto"
+    }
+  ],
+  "used_tool_slugs": [
+    "canonical-tag-generator"
+  ]
 }
