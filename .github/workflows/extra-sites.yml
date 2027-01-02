@@ -1,10 +1,10 @@
-name: Extra guide sites (Cloudflare Pages, Hugging Face, Quarto Pub)
+name: Extra guide sites (Cloudflare Pages, Hugging Face)
 
-# Owner 2027-01-03. Three more sites, each with its own format, look and history folder; one new page per site
+# Owner 2027-01-03. Two more sites, each with its own format, look and history folder; one new page per site
 # every 3 days (EVERY_DAYS in src/main.py). A site whose secret is missing is skipped with a warning.
 #   pages        CLOUDFLARE_API_TOKEN (needs the right "Cloudflare Pages: Edit") + CLOUDFLARE_ACCOUNT_ID
 #   huggingface  HF_TOKEN (role: write)
-#   quarto       QUARTO_PUB_AUTH_TOKEN
+# Quarto Pub is off: it takes no new accounts (being replaced by Posit Connect Cloud, seen 2027-01-03). Its code stays in src/hosts.py.
 
 on:
   schedule:
@@ -16,7 +16,7 @@ on:
       site:
         description: "Which site"
         type: choice
-        options: [all, pages, huggingface, quarto]
+        options: [all, pages, huggingface]
         default: all
       dry_run:
         description: "Write and build, but send nothing"
@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       max-parallel: 1   # one after the other, so each site sees the pages of the one before it
       matrix:
-        site: ${{ fromJSON((inputs.site || 'all') == 'all' && '["pages","huggingface","quarto"]' || format('["{0}"]', inputs.site)) }}
+        site: ${{ fromJSON((inputs.site || 'all') == 'all' && '["pages","huggingface"]' || format('["{0}"]', inputs.site)) }}
     env:
       SITE_TARGET: ${{ matrix.site }}
     steps:
@@ -75,7 +75,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          QUARTO_PUB_AUTH_TOKEN: ${{ secrets.QUARTO_PUB_AUTH_TOKEN }}
         run: python -m src.hosts prepare ${{ inputs.dry_run && '--dry-run' || '' }} ${{ github.event_name == 'schedule' && '--schedule' || '' }}
 
       - name: Save the site address
@@ -124,11 +123,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx -y wrangler@4 pages deploy pages-site/dist --project-name denwix-playbook --branch main --commit-dirty=true
 
-      - name: Send to Hugging Face or Quarto Pub
+      - name: Send to Hugging Face
         if: ${{ steps.build.outputs.send == 'true' && matrix.site != 'pages' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          QUARTO_PUB_AUTH_TOKEN: ${{ secrets.QUARTO_PUB_AUTH_TOKEN }}
         run: python -m src.hosts deploy
 
       - name: Commit generated content
