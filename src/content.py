@@ -175,6 +175,7 @@ def normalize(data: dict, tool: dict) -> dict:
     title = re.sub(r"\s+", " ", str(data.get("title", ""))).strip().strip('"')
     slug = slugify(str(data.get("slug") or title or tool["slug"]))
     kp = str(data.get("keyphrase") or "").strip().lower()[:60] or tool["name"].lower()
+    body = ensure_link(body, tool["name"], tool["url"])
     title, body = title.replace("\u2011", "-"), body.replace("\u2011", "-")  # models like the odd non-breaking hyphen
     return {
         "title": title,
@@ -190,6 +191,23 @@ def normalize(data: dict, tool: dict) -> dict:
         "tool_slug": tool["slug"],
         "tool_url": tool["url"],
     }
+
+
+def ensure_link(body: str, name: str, url: str) -> str:
+    """The tool link is always there: on the first plain mention of the tool in the text, else in a closing line."""
+    if f"]({url})" in body:
+        return body
+    word, code = re.compile(r"(?<![\w\[/-])" + re.escape(name) + r"(?![\w\]/-])", re.I), False
+    lines = body.split("\n")
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            code = not code
+        elif not code and line.strip() and not line.lstrip().startswith(("#", "|", "!")) and not re.search(r"[`\[<]", line):
+            m = word.search(line)
+            if m:
+                lines[i] = f"{line[:m.start()]}[{m[0]}]({url}){line[m.end():]}"
+                return "\n".join(lines)
+    return f"{body}\n\nThe tool used here is the [{name}]({url})."
 
 
 def word_count(text: str) -> int:

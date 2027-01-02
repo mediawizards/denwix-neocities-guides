@@ -74,3 +74,11 @@ def test_banned_phrase_flagged():
 def test_list_right_under_a_paragraph_is_a_list():
     html = content.markdown_to_html("Do this:\n- one\n- two\n\n```\na\n- b\n```")
     assert html.count("<li>") == 2 and "a\n- b" in html
+
+
+def test_tool_link_is_always_there():
+    url = TOOL["url"]
+    done = content.ensure_link("## QR code generator\n\nA qr code generator helps.\n", TOOL["name"], url)
+    assert done == f"## QR code generator\n\nA [qr code generator]({url}) helps.\n"
+    assert content.ensure_link(done, TOOL["name"], url) == done
+    assert content.ensure_link("Nothing here.", TOOL["name"], url).endswith(f"[QR Code Generator]({url}).")
